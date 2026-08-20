@@ -1,0 +1,9 @@
+# Leitor de extrato (ler_extrato.py). Instale com:  python -m pip install -r requirements.txt
+# (npm é bloqueado na máquina; tudo aqui é pip.)
+pymupdf          # leitura de PDF com texto + coordenadas, e render p/ OCR
+paddleocr        # OCR de páginas escaneadas (3.x)
+paddlepaddle     # backend do PaddleOCR (CPU)
+pillow           # imagem para o OCR
+numpy
+# Nota: no Windows CPU, rode com  FLAGS_use_mkldnn=0  (o ler.bat já faz isso) —
+# senão o paddlepaddle 3.x quebra a inferência no oneDNN.

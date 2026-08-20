@@ -1,0 +1,75 @@
+# =============================================================================
+# Regra: DADO de cliente e CONHECIMENTO do escritório nunca sobem.
+# CÓDIGO de teste sobe, para quem clonar poder reproduzir os números.
+# Reescrito em 20/08 por jarvisIV — o arquivo tinha entradas repetidas e ignorava
+# o harness inteiro, o que tirava a rastreabilidade (apontado pela Cortanna).
+# =============================================================================
+
+# ---- Dado de cliente: PDFs, extratos, saídas derivadas ----------------------
+modelos/*.pdf
+modelos/*.PDF
+modelos/*.csv
+Extratos para analise/
+resultado dos testes/
+lancamentos.csv
+*.lancamentos.csv
+*.tokens.json
+*.ocrcache.json
+*.jsonl
+
+# Planilhas e imagens do cliente/escritório
+*.xlsx
+*.jpg
+*.jpeg
+*.png
+WhatsApp*
+
+# ---- Conhecimento interno do escritório ------------------------------------
+# O catálogo de rubricas é a matriz de trabalho do escritório. Consequência
+# assumida: quem clonar NÃO roda o passo 3 do gate (catálogo x código) — está
+# dito no README. Publicar isso é decisão do Paulo, não nossa.
+rubricas-catalogo.md
+
+# ---- Coordenação e auditoria interna ---------------------------------------
+_AUDITORIA.md
+_canal/
+AGENTS.md
+_EQUIPE.md
+MESA.md
+_diag*.py
+_diagnostico*.py
+
+# ---- Harness: script SOBE, dado NÃO ----------------------------------------
+# Precisa excluir o conteúdo (e não a pasta) para as negações funcionarem: o git
+# não reabre arquivo dentro de diretório excluído.
+_harness/*
+!_harness/*.mjs
+!_harness/*.py
+!_harness/README.md
+_harness/items/
+_harness/reais/
+_harness/diagnosticos/
+_harness/catalogo_oficial.txt
+
+# ---- Ruído ------------------------------------------------------------------
+__pycache__/
+C78A1010
+_teste/
+audit/
+
+# harness: sobem os SCRIPTS (gate reproduzivel), ficam os dumps com dado de cliente
+_harness/*
+!_harness/*.mjs
+!_harness/*.py
+_harness/items/
+_harness/reais/
+_harness/diagnosticos/
+_harness/catalogo_oficial.txt
+audit/
+*.tokens.json
+*.ocrcache.json
+
+# scripts com baselines reais (nomes de documento e valores) — ficam locais
+_harness/probe_tokens_cortanna.mjs
+_harness/total_cortanna.mjs
+_harness/validar_tokens.mjs

@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAADV — Divisor de Descontos por Período</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{
+  --teal:#0B4A44;--teal-mid:#145E58;--teal-light:#1C7A72;
+  --teal-bg:#EBF5F4;--teal-brd:#A8D4D0;
+  --gold:#C9A93E;--gold-light:#E8CB6E;
+  --white:#FFFFFF;--gray-bg:#F5F7F9;--gray-brd:#DDE3EC;--gray-mid:#8899AA;
+  --text:#162030;--text-mid:#3D4F63;
+  --red:#B4413A;--red-bg:#FBEDEC;
+  --font-serif:'Cormorant Garamond', Georgia, serif;
+  --font:'DM Sans', system-ui, sans-serif;
+  --r:12px;--shadow:0 2px 18px rgba(11,74,68,.10),0 0 0 1px var(--gray-brd);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--gray-bg);color:var(--text);padding:2rem;line-height:1.5}
+.page{max-width:1120px;margin:0 auto;background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.header{background:var(--teal);border-bottom:3px solid var(--gold);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.brand{display:flex;align-items:center;gap:.9rem}
+.brand-logo{width:42px;height:42px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-name{font-family:var(--font-serif);font-size:1.25rem;font-weight:700;color:#fff}
+.brand-sub{font-size:.6rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light);margin-top:.15rem}
+.hero{background:linear-gradient(135deg,#0B4A44 0%,#145E58 60%,#1C7A72 100%);padding:1.5rem;position:relative}
+.hero::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,var(--gold),rgba(201,169,62,.1))}
+.hero-title{font-family:var(--font-serif);font-size:1.8rem;font-weight:700;color:#fff;position:relative;z-index:1}
+.hero-sub{font-size:.85rem;color:rgba(255,255,255,.6);max-width:680px;margin-top:.3rem;position:relative;z-index:1}
+.body-wrap{padding:1.5rem}
+.panel{border:1.5px solid var(--gray-brd);border-radius:10px;padding:1.2rem;margin-bottom:1.4rem;background:var(--gray-bg)}
+.panel h3{font-family:var(--font-serif);font-size:1.15rem;color:var(--teal);margin-bottom:.9rem;font-weight:700}
+.field{margin-bottom:1rem}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mid);margin-bottom:.35rem}
+.field .hint{font-size:.72rem;color:var(--gray-mid);margin-top:.3rem;font-weight:400;text-transform:none;letter-spacing:normal}
+input[type=date],input[type=file]{font-family:var(--font);font-size:.85rem;padding:.55rem .7rem;border:1.5px solid var(--gray-brd);border-radius:8px;background:#fff;width:100%;max-width:340px}
+.row{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:flex-start}
+.row .field{flex:1;min-width:240px;margin-bottom:0}
+.seg{display:inline-flex;border:1.5px solid var(--teal-brd);border-radius:8px;overflow:hidden}
+.seg button{font-family:var(--font);font-size:.78rem;font-weight:600;padding:.5rem .9rem;border:none;background:#fff;color:var(--teal-mid);cursor:pointer}
+.seg button.on{background:var(--teal);color:#fff}
+.chk{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--text-mid);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--teal)}
+.btn{font-family:var(--font);font-size:.9rem;font-weight:700;border:none;border-radius:9px;padding:.75em 1.6em;cursor:pointer;background:var(--teal);color:#fff;transition:all .15s}
+.btn:hover{background:var(--teal-mid)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:rgba(11,74,68,.06);color:var(--teal);border:1px solid var(--teal-brd)}
+.btn-ghost:hover{background:rgba(11,74,68,.12)}
+.btn-gold{background:rgba(201,169,62,.2);border:1px solid rgba(201,169,62,.5);color:#8A6D12}
+.btn-gold:hover{background:rgba(201,169,62,.32)}
+.actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+#status{font-size:.8rem;color:var(--text-mid);margin-top:.8rem;min-height:1.2em}
+.hidden{display:none!important}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.4rem}
+.kpi{background:#fff;border:1.5px solid var(--gray-brd);border-radius:9px;padding:1.1rem;position:relative}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:9px 9px 0 0;background:var(--teal-brd)}
+.kpi.hl::before{background:var(--gold)}
+.kpi.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.kpi-label{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-mid);margin-bottom:.25rem}
+.kpi-val{font-family:var(--font-serif);font-size:1.7rem;font-weight:700;color:var(--teal)}
+.kpi-sub{font-size:.68rem;color:var(--gray-mid);margin-top:.2rem}
+.badge-win{display:inline-block;font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6D12;background:rgba(201,169,62,.22);border:1px solid rgba(201,169,62,.5);border-radius:100px;padding:.1em .6em;margin-top:.4rem}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--gray-brd);border-radius:8px;margin-bottom:.4rem}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead tr{background:var(--teal)}
+thead th{padding:.6rem .8rem;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.92);text-align:left;white-space:nowrap}
+thead th.r{text-align:right}
+tbody tr{border-bottom:1px solid var(--gray-brd)}
+tbody tr:nth-child(even){background:#FAFCFC}
+tbody tr:hover{background:var(--teal-bg)}
+td{padding:.5rem .8rem;color:var(--text-mid);vertical-align:middle}
+td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.rubrica{font-weight:600;color:var(--text)}
+tr.total-row{background:var(--teal-bg)!important;font-weight:700}
+tr.total-row td{color:var(--teal);border-top:2px solid var(--teal-brd)}
+.pill{display:inline-flex;align-items:center;font-size:.6rem;font-weight:700;padding:.15em .55em;border-radius:100px;background:#EBF5F4;border:1px solid #A8D4D0;color:#0B4A44;white-space:nowrap}
+.warn{background:var(--red-bg);border:1px solid #E8C4C0;color:var(--red);border-radius:8px;padding:.7rem .9rem;font-size:.78rem;margin-bottom:1rem}
+.files-list{font-size:.75rem;color:var(--text-mid);margin-top:.6rem}
+.files-list div{padding:.2rem 0}
+.tfoot{padding:.45rem .2rem;font-size:.7rem;color:var(--gray-mid);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;margin-bottom:1.4rem}
+details{margin-bottom:1.4rem;border:1px solid var(--gray-brd);border-radius:8px;padding:.4rem .9rem}
+summary{cursor:pointer;font-weight:600;color:var(--teal);font-size:.85rem;padding:.4rem 0}
+.footer{background:var(--teal);border-top:3px solid var(--gold);padding:1rem 1.5rem;display:flex;justify-content:space-between;flex-wrap:wrap;color:rgba(255,255,255,.45);font-size:.6rem;gap:.5rem}
+@media print{
+  @page{size:A4 landscape;margin:8mm 6mm}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff;padding:0}
+  .page{box-shadow:none;border-radius:0}
+  .panel,.actions,summary,.no-print{display:none!important}
+  .hero,.header,thead tr,.footer{background:#0B4A44!important}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 48 48" fill="none" width="26" height="26">
+          <path d="M8 38L20 10L27 27" stroke="#0B4A44" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M20 10L32 38" stroke="#0B4A44" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M17 28H27" stroke="#0B4A44" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">LAADV</div>
+        <div class="brand-sub">Divisor de Descontos</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-title">Divisor de Descontos por Período</div>
+    <div class="hero-sub">Lê o extrato do cliente, identifica cada rubrica de desconto e soma <b>duas vezes</b>: o período recente (marco de 5 anos) e todo o período anterior acumulado. Processamento 100% local no navegador — nenhum dado sai da máquina.</div>
+  </div>
+
+  <div class="body-wrap">
+
+    <!-- CONFIG -->
+    <div class="panel no-print">
+      <h3>1. Extrato e parâmetros</h3>
+
+      <div class="field">
+        <label>Arquivo(s) de extrato (PDF)</label>
+        <input type="file" id="arquivos" accept="application/pdf,.json,application/json" multiple>
+        <div class="hint">Aceita vários PDFs do mesmo cliente. Bancos suportados: Bradesco, Banco do Brasil, Caixa, Itaú, C6 e Histórico de Créditos INSS (detecção automática).</div>
+        <div class="files-list" id="filesList"></div>
+        <div class="hint" style="margin-top:.5rem">Extrato <b>escaneado</b> ou que não lê aqui? Rode <code>python ler_extrato.py --tokens "seu.pdf"</code> e carregue o <code>.tokens.json</code> gerado <b>aqui neste campo</b> — o OCR roda fora do navegador e a leitura usa os mesmos parsers. Para contracheque do INSS e fatura, o CSV abaixo continua valendo.</div>
+      </div>
+
+      <div class="field">
+        <label>Ou carregar CSV do leitor (ler_extrato.py)</label>
+        <input type="file" id="arquivoCsv" accept=".csv,text/csv">
+        <div class="hint">Lançamentos já lidos (data;descrição;valor) — indicado para <b>INSS</b> e <b>fatura</b>. Para extrato bancário prefira o <code>.tokens.json</code> no campo acima: o CSV não carrega a coluna, e sem ela o valor pode sair trocado com o saldo.</div>
+        <div class="files-list" id="csvInfo"></div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Data de corte</label>
+          <input type="date" id="corte">
+          <div class="hint">Descontos <b>nesta data ou depois</b> = período recente (últimos 5 anos). Antes = período anterior. Padrão: 1º de janeiro de <span id="anoCorte"></span> (5 anos atrás). Para prescrição contada da data do ajuizamento, ajuste aqui.</div>
+        </div>
+        <div class="field">
+          <label>Agrupar por</label>
+          <div class="seg" id="segAgrupar">
+            <button data-v="rubrica" class="on">Rubrica (recomendado)</button>
+            <button data-v="descricao">Descrição literal</button>
+          </div>
+          <div class="hint">Rubrica: junta variações do mesmo desconto (ex.: todas as linhas de <b>seguro</b> viram uma só). Descrição: uma linha por texto literal.</div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="chk"><input type="checkbox" id="soDeb" checked> Considerar apenas débitos/descontos (ignorar créditos)</label>
+        <label class="chk" style="margin-top:.5rem"><input type="checkbox" id="soRubricas" checked> Somar apenas rubricas de cobrança do catálogo (seguro, anuidade, capitalização, mora, tarifa de extrato, DOC/TED…)</label>
+        <div class="hint">Desmarcado, o detalhamento passa a listar também compra no débito, PIX enviado, saque e aplicação — que <b>não</b> são desconto. Os totais nunca incluem esses lançamentos: eles aparecem no quadro "Lançamentos não classificados".</div>
+      </div>
+
+      <div class="actions" style="margin-top:1.2rem">
+        <button class="btn" id="btnProc" disabled>Calcular divisão</button>
+        <button class="btn btn-ghost" id="btnLimpar">Limpar</button>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="resultado" class="hidden">
+      <div id="avisos"></div>
+
+      <div class="kpi-grid" id="kpis"></div>
+
+      <div class="tbl-wrap">
+        <table id="tblResumo">
+          <thead>
+            <tr>
+              <th>Rubrica de desconto</th>
+              <th class="r">Anterior (&lt; corte)</th>
+              <th class="r">Recente (&ge; corte)</th>
+              <th class="r">Total geral</th>
+              <th class="r">Lançamentos</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="tfoot">
+        <span id="resumoInfo"></span>
+        <span id="resumoPeriodo"></span>
+      </div>
+
+      <div id="identif" class="hidden">
+        <h3 style="font-family:var(--font-serif);font-size:1.05rem;color:var(--teal);margin:.2rem 0 .5rem">Rubricas identificadas fora do total <span style="font-family:var(--font);font-size:.7rem;font-weight:400;color:var(--gray-mid)">— principal de operação, não cobrança</span></h3>
+        <div class="tbl-wrap">
+          <table id="tblIdentif">
+            <thead>
+              <tr>
+                <th>Rubrica</th>
+                <th class="r">Anterior (&lt; corte)</th>
+                <th class="r">Recente (&ge; corte)</th>
+                <th class="r">Total</th>
+                <th class="r">Lançamentos</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="tfoot"><span>Parcela de empréstimo, gasto com cartão, adiantamento a depositante, baixa antecipada, refinanciamento e boleto: constam da lista de rubricas do escritório e ficam identificados, mas <b>não somam</b> no total que compara os dois períodos.</span></div>
+      </div>
+
+      <div id="naoClass" class="hidden">
+        <h3 style="font-family:var(--font-serif);font-size:1.05rem;color:var(--teal);margin:.2rem 0 .5rem">Lançamentos não classificados <span style="font-family:var(--font);font-size:.7rem;font-weight:400;color:var(--gray-mid)">— fora do total de descontos</span></h3>
+        <div class="tbl-wrap">
+          <table id="tblOutros">
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th class="r">Anterior (&lt; corte)</th>
+                <th class="r">Recente (&ge; corte)</th>
+                <th class="r">Total</th>
+                <th class="r">Lançamentos</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="tfoot"><span>Débitos que não casaram com nenhuma rubrica de desconto. Conferir: se algum for desconto, a rubrica precisa ser cadastrada.</span></div>
+      </div>
+
+      <details>
+        <summary>Ver lançamentos detalhados</summary>
+        <div class="tbl-wrap" style="margin-top:.6rem">
+          <table id="tblItens">
+            <thead>
+              <tr>
+                <th>Data</th><th>Descrição</th><th>Rubrica</th>
+                <th class="r">Valor</th><th>Período</th><th>Arquivo</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="actions no-print">
+        <button class="btn btn-gold" id="btnCsv">Baixar resumo (CSV)</button>
+        <button class="btn btn-gold" id="btnCsvItens">Baixar lançamentos (CSV)</button>
+        <button class="btn btn-ghost" id="btnPrint">Imprimir / PDF</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span>LAADV · Divisor de Descontos · Processamento local no navegador</span>
+    <span id="rodapeData"></span>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================================
+   LAADV — Divisor de Descontos por Período
+   Stack de leitura reaproveitado da Calculadora Jurídica LAADV (parsers por
+   banco + INSS, testados). Camada nova: divisão por marco temporal.
+   ========================================================================== */
+
+/* ----------------------------- LIBRARY ----------------------------------- */
+const LIBRARY = Object.freeze({
+  // Rubricas finas — ordem: mais específico -> mais genérico. Match mais longo vence.
+  // CATÁLOGO DO CLIENTE (tabela reunida_01, linhas 24-48 + DOC/TED). A busca é
+  // travada SÓ nestas rubricas. Ordem = do mais específico p/ o mais genérico
+  // (vence a primeira que casar). Padrões inferidos dos nomes — a matriz oficial
+  // está no PORTFÓLIO (escaneado); calibrar com extratos reais conforme surgirem.
+  RUBRICS: Object.freeze([
+    ['VIDA_PREV_VENDA_CASADA',    ['VIDA PREV VENDA CASADA','SEGURO VIDA VENDA CASADA','VENDA CASADA VIDA','SEGURO VENDA CASADA','VENDA CASADA']],
+    ['SEGURO_CARTAO',             ['SEGURO CARTAO','SEG CARTAO','PROTECAO CARTAO','SEGURO PROTECAO CARTAO','ASSIST CARTAO']],
+    ['SEGURO_CONTRATO',           ['SEGURO CONTRATO','SEG CONTRATO','SEGURO DO CONTRATO','SEGURO PRESTAMISTA','PRESTAMISTA','SEGPREST','SEG PREST']],
+    ['VIDA_PREV',                 ['SEGURO DE VIDA','SEGURO VIDA','SEG VIDA','VIDA PREV','PREVIDENCIA','PREV PRIVADA','VIDA E PREV','PAGTO ELETRON COBRANCA BRADESCO VIDA E PREVIDENCIA','PAGTO ELETRON COBRANCA','BRADESCO VIDA E PREVIDENCIA']],
+    ['SEGURO_EXTRATO',            ['SEGURO EXTRATO','SEG EXTRATO','SEGURO CONTA','PREMIO SEGURO','SEGURO']],
+    ['SAQUE_TERMINAL',            ['SAQUE TERMINAL','SAQUE TERM','SAQUE 24H','SAQUE 24 HORAS','SAQUE AUTOATENDIMENTO','SAQUE ELETRONICO','TARIFA BANCARIA SAQUETERMINAL','TARIFA BANCARIA','SAQUETERMINAL']],
+    ['SAQUE_CORRESPONDENTE',      ['SAQUE CORRESPONDENTE','SAQUE CORRESP','SAQUE BANCO CORRESPONDENTE','SAQUE LOTERICA']],
+    ['SAQUE_PESSOAL',             ['SAQUE PESSOAL','SAQUE DINHEIRO','SAQUE CONTA','SAQUE']],
+    ['EMISSAO_EXTRATO',           ['EMISSAO DE EXTRATO','EMISSAO EXTRATO','EMIS EXTRATO','TARIFA DE EXTRATO','TARIFA EXTRATO','TARIFA EMISSAO EXTRATO']],
+    ['EXTRATO_MOVIMENTO',         ['EXTRATO DE MOVIMENTO','EXTRATO MOVIMENTO','EXTRATO MOVIMENTACAO','EXTRATO DE MOVIMENTACAO']],
+    ['EXTRATO_MES',               ['EXTRATO DO MES','EXTRATO MES','EXTRATO MENSAL']],
+    ['MORA_CEL',                  ['MORA CELULAR','MULTA CELULAR','MORA CEL','ATRASO CELULAR','MORA TEL','MORA CONTA DE TELEFONE']],
+    ['DIV_ATRASO',                ['DIVIDA EM ATRASO','DIV ATRASO','JUROS DE ATRASO','ENCARGOS DE ATRASO','ATRASO PAGAMENTO','JUROS ATRASO','MULTA ATRASO','MORA']],
+    ['TIT_CAP',                   ['TIT CAP','TITULO DE CAPITALIZACAO','TITULO CAPITALIZACAO','CAPITALIZACAO','CAP TITULO','PIC']],
+    ['ANUIDADE',                  ['ANUIDADE','ANUIDADE CARTAO','ANUIDADE DIFERENCIADA','TAXA ANUAL','CARTAO CREDITO ANUIDADE']],
+    ['COBRANCA_IND',              ['COBRANCA INDEVIDA','COB INDEVIDA','DEBITO INDEVIDO','LANCAMENTO INDEVIDO','COBRANCA IND','MENSAL COMBINAQUI','COMBINAQUI','MENSALIDADE COMBINAQUI']],
+    ['INV_FACIL',                 ['INVESTIMENTO FACIL','INV FACIL','APLICACAO AUTOMATICA','APLIC FACIL','INVEST FACIL','APLIC INVEST FACIL']],
+    ['GASTO_C_CRED',              ['GASTOS CARTAO DE CREDITO','GASTOS CARTAO CREDITO','GASTO CRED','FATURA CARTAO','PAGTO CARTAO','PAGAMENTO CARTAO','FAT CARTAO']],
+    ['PARC_CRED_PESS',            ['CREDITO PESSOAL','EMPRESTIMO','EMPR PESSOAL','CRED PESSOAL','PARCELA EMPRESTIMO','PARC EMP','CONSIG EMP','CREDITO CONSIGNADO','EMPREST','PARCELA CREDITO PESSOAL']],
+    ['AD_DEPOSITANTE',            ['ADIANTAMENTO A DEPOSITANTE','ADIANTAMENTO DEPOSITANTE','ADIANT DEPOSITANTE','AD DEPOSITANTE','CHEQUE ESPECIAL','LIMITE ESPECIAL']],
+    ['BX_ANT_FIN',                ['BX ANT FINAN','BAIXA ANTECIPADA','LIQ ANT FIN','QUITACAO ANTECIP','BAIXA ANT FINANCIAMENTO','LIQUIDACAO ANTECIPADA','BX ANT FINANC EMP','BX ANT FINANC']],
+    ['OP_VENCIDAS',               ['OPERACOES VENCIDAS','OPERACAO VENCIDA','OPER VENCIDAS','OP VENCIDAS','PARCELAS VENCIDAS','PARCELA VENCIDA']],
+    ['REORG_FINAN',               ['REORGANIZACAO FINANCEIRA','REORG FINAN','RENEGOCIACAO','REPERFILAMENTO','REESTRUTURACAO','REFINANCIAMENTO']],
+    ['REG_LANCAMENTO',            ['REGISTRO DE LANCAMENTO','REG LANCAMENTO','REGISTRO LANCAMENTO','TARIFA DE REGISTRO','REGISTRO DE CONTRATO','REGISTRO CONTRATO']],
+    ['2VIA_CART_DEBITO',          ['2 VIA CARTAO DEBITO','2VIA CARTAO DEBITO','SEGUNDA VIA CARTAO DEBITO','SEGUNDA VIA CARTAO','2A VIA CARTAO','2 VIA CARTAO','REEMISSAO CARTAO','2 VIA CARTAO DE DEBITO']],
+    ['DOC_TED',                   ['DOC TED','TARIFA DOC TED','TARIFA TED','TARIFA DOC','TAR TED','TAR DOC','DOC E TED']],
+    ['EXIBICAO',                  ['EXIBICAO']],
+    ['MORA',                      ['MORA CREDITO PESSOAL','JUROS LIMITE DA CONTA','JUROS EXCESSO LIM CONTA','JUROS EXCESSO LIMITE','JUROS LIMITE','ENCARGOS LIMITE','MULTA ATRASO LIM CONTA','JUROS DE ATRASO']],
+    ['PARC_AUTOMATICO',           ['PARC AUTOMATICO']],
+    ['TARIFA_CAD',                ['TARIFA CAD']],
+    ['INCORP_BANCOS',             ['INCP BANCOS']],
+    ['TARIFA_IND',                ['TARIFA IND']],
+    ['ENERGIA_TARIFAS',           ['ENERGIA TARIFAS']],
+    ['JUROS_NC',                  ['JUROS NC']],
+    ['AEREAS',                    ['AEREAS']],
+    ['GRAT_PMAM',                 ['GRAT PMAM']],
+    ['ANUIDADE_CARTAO',           ['ANUIDADE CARTAO']],
+    ['ENCARGO_LIM_CRED',          ['ENCARGO LIMITE DE CREDITO','ENCARGOS LIMITE DE CRED','ENCARGO LIMITE DE CRED','ENCARGOS LIMITE CRED']],
+    ['MORA_CRED_PESSOAL',         ['MORA CREDITO PESSOAL']],
+    ['TARIFA_AVALIACAO',          ['TARIFA AVALIACAO']],
+    ['SAQUE_CORRESPONDETE',       ['SAQUE CORRESPONDENTE']]
+  ])
+});
+
+// Rótulos amigáveis para as rubricas finas
+const RUBRICA_LABEL = {
+  VIDA_PREV_VENDA_CASADA:'Seguro Vida/Prev. (venda casada)', SEGURO_CARTAO:'Seguro Cartão',
+  SEGURO_CONTRATO:'Seguro do Contrato / Prestamista', VIDA_PREV:'Seguro de Vida / Previdência',
+  SEGURO_EXTRATO:'Seguro (no extrato)', SAQUE_TERMINAL:'Saque em Terminal',
+  SAQUE_CORRESPONDENTE:'Saque em Correspondente', SAQUE_PESSOAL:'Saque Pessoal',
+  EMISSAO_EXTRATO:'Emissão de Extrato', EXTRATO_MOVIMENTO:'Extrato de Movimento',
+  EXTRATO_MES:'Extrato do Mês', MORA_CEL:'Mora Celular', DIV_ATRASO:'Dívida em Atraso / Juros de Atraso',
+  TIT_CAP:'Título de Capitalização', ANUIDADE:'Anuidade', COBRANCA_IND:'Cobrança Indevida',
+  INV_FACIL:'Investimento Fácil', GASTO_C_CRED:'Gastos com Cartão de Crédito',
+  PARC_CRED_PESS:'Empréstimo / Crédito Pessoal', AD_DEPOSITANTE:'Adiantamento a Depositante',
+  BX_ANT_FIN:'Baixa Antecipada de Financiamento', OP_VENCIDAS:'Operações Vencidas',
+  REORG_FINAN:'Reorganização Financeira', REG_LANCAMENTO:'Registro de Lançamento',
+  '2VIA_CART_DEBITO':'2ª Via Cartão de Débito', DOC_TED:'DOC / TED',
+  ENCARGO_LIM_CRED:'Encargo de Limite de Crédito',
+  MORA:'Mora / Multa de Atraso',
+  MORA_CRED_PESSOAL:'Mora de Crédito Pessoal',
+  TARIFA_AVALIACAO:'Tarifa de Avaliação',
+  TARIFA_CAD:'Tarifa de Cadastro',
+  TARIFA_IND:'Tarifa Indevida',
+  JUROS_NC:'Juros Não Compensados',
+  ANUIDADE_CARTAO:'Anuidade de Cartão',
+  INCORP_BANCOS:'Incorporação de Bancos',
+  ENERGIA_TARIFAS:'Energia / Tarifas',
+  AEREAS:'Aéreas',
+  GRAT_PMAM:'Gratificação PMAM',
+  EXIBICAO:'Exibição',
+  PARC_AUTOMATICO:'Parcelamento Automático',
+  SAQUE_CORRESPONDETE:'Saque em Correspondente',
+};
+
+// Descrição e nome de arquivo vêm do PDF (entrada não confiável) e entram em
+// innerHTML — escapar é obrigatório, e sem isso um '<' na descrição já renderiza errado.
+function escaparHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,c=>(
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// Normaliza p/ comparação: maiúsculas, sem acento e SEM pontuação. Sem a remoção
+// de pontuação, "CESTA BASICA/SERVICO" e "CONSIG.CARTAO" não casavam com nada.
+function normalizarTexto(str){
+  return (str||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^A-Z0-9]+/g,' ').trim();
+}
+// Rubrica fina (para agrupamento). Vence a PRIMEIRA rubrica da tabela que casar —
+// RUBRICS está ordenada do mais específico para o mais genérico. Eleger o keyword
+// mais longo jogava a rubrica específica na genérica quando a palavra genérica era
+// mais comprida (ex.: 'EMPREST' vencia um código curto de 3 letras).
+function rubricaFina(descNorm){
+  const up=descNorm||''; if(!up) return null;
+  // O banco cola palavras: o extrato real traz "TARIFA BANCARIA SAQUETERMINAL", sem
+  // espaço. Com o termo "SAQUE TERMINAL" o match falhava e o lançamento caía em
+  // SAQUE_PESSOAL (que tem o termo curto "SAQUE"), ou seja, na rubrica errada.
+  // Por isso compara-se também tudo sem espaço — só para termo de mais de uma palavra,
+  // onde a colagem é o que se quer captar.
+  const colado=up.replace(/ /g,'');
+  for(const [c,kws] of LIBRARY.RUBRICS){
+    for(const kw of kws){
+      if(up.includes(kw)) return c;
+      if(kw.indexOf(' ')>=0 && colado.includes(kw.replace(/ /g,''))) return c;
+    }
+  }
+  return null;
+}
+function rotuloRubrica(code){ return RUBRICA_LABEL[code] || code.replace(/_/g,' '); }
+
+/* --------------------------- DETECÇÃO DE TIPO ---------------------------- */
+// Há PDF com camada de texto que NÃO serve: a fonte vem sem mapa Unicode e o texto
+// extraído é uma cifra. Achado num extrato real de cliente (21 páginas): "conta
+// corrente" saía como "¤°¯µ¢ ¤°³³¦¯µ¦" — minúsculas deslocadas em 0x41, maiúsculas em
+// 0x06, dígitos numa faixa própria. Dava para decifrar, mas o deslocamento muda por
+// gerador de PDF; embutir uma cifra específica seria dívida. O caminho robusto é
+// reconhecer que o texto não é legível e mandar para o OCR, que já existe.
+// Antes disso, o arquivo era detectado como Bradesco e devolvia ZERO lançamento — em
+// silêncio, sem nenhum aviso de que 21 páginas de extrato não tinham sido lidas.
+function textoUtilizavel(txt){
+  const amostra=txt.slice(0,4000);
+  const total=amostra.replace(/\s/g,'').length;
+  if(!total) return false;
+  // Conta só letra latina INEQUÍVOCA. A versão anterior usava [A-ZÀ-Ý], e a faixa À–Ý
+  // (U+00C0–U+00DD) é exatamente onde o mojibake mora: os caracteres corrompidos eram
+  // contados como letra, inflavam a proporção e a página passava. Foi assim que as
+  // páginas 13 e 20 de um extrato real (2.137 caracteres corrompidos) entraram como
+  // texto válido em vez de irem ao OCR.
+  const letras=(amostra.match(/[A-ZÁÂÃÀÉÊÍÓÔÕÚÜÇ]/g)||[]).length;
+  if(letras/total < 0.25) return false;
+  // Sinal POSITIVO de corrupção: bloco de símbolos U+00A0–U+00BF e caracteres de
+  // controle. Texto em português mal os usa; cifra de fonte os usa muito.
+  const suspeitos=(amostra.match(/[ -¿ -ƀ-ɏ]/g)||[]).length;
+  if(suspeitos/total > 0.10) return false;
+  // E pelo menos uma palavra do vocabulário bancário tem de aparecer.
+  return /EXTRATO|CONTA|SALDO|LAN[ÇC]AMENTO|HIST[OÓ]RICO|DATA|VALOR|AG[EÊ]NCIA|CR[EÉ]DITO|D[EÉ]BITO|BENEF[IÍ]CIO|COMPET[EÊ]NCIA/.test(amostra);
+}
+let _motivoOcr='';
+async function detectarTipo(file){
+  if(typeof pdfjsLib==='undefined') return 'BRADESCO';
+  try{
+    const pdf=await _abrir(file);   // reaproveitado pelo parser, sem abrir de novo
+    const pg=await pdf.getPage(1);
+    const ct=await pg.getTextContent();
+    const texto=ct.items.map(i=>i.str).join(' ').toUpperCase();
+    if(texto.replace(/\s/g,'').length<30){ _motivoOcr='sem camada de texto (escaneado)'; return 'IMAGEM'; }
+    if(!textoUtilizavel(texto)){ _motivoOcr='camada de texto ilegível (fonte sem mapa Unicode)'; return 'IMAGEM'; }
+    if(texto.includes('INSTITUTO NACIONAL DO SEGURO SOCIAL')||texto.includes('HISTORICO DE CREDITOS')||
+       texto.includes('HISTÓRICO DE CRÉDITOS')||(texto.includes('COMPETENCIA')&&texto.includes('NIT'))||texto.includes('NIT:')) return 'INSS';
+    // A segunda alternativa cobre o extrato do Itaú cujo cabeçalho NÃO traz dois-pontos
+    // ("agência   conta corrente" em vez de "Agência:"), que é como ele sai quando a
+    // página vem de OCR ou de camada de texto com fonte quebrada. Sem ela o arquivo caía
+    // no fallback Bradesco e rendia ZERO — era o caso do `<extrato de referencia> EXTRATO.pdf`, 21
+    // páginas de extrato do Itaú perdidas caladas.
+    if(((texto.includes('EXTRATO CONTA')||texto.includes('EXTRATO CONTA / LAN'))&&
+        (texto.includes('AGÊNCIA:')||texto.includes('AGENCIA:')))||
+       texto.includes('EXTRATO CONTA CORRENTE / LAN')) return 'ITAU';
+    // O sufixo "(+)" / "(-)" na coluna de valor é assinatura do extrato do BB e vale
+    // como alternativa a "LOTE": há layout de "Extrato de Conta Corrente" do BB sem a
+    // coluna Lote, que sem isso caía no fallback Bradesco e devolvia ZERO lançamento
+    // (era o caso do modelo amostra-kit-extratos.pdf, que tem Tarifa Pacote de
+    // Serviços — justamente uma rubrica de cobrança — e vinha sendo perdida inteira).
+    if(texto.includes('BANCO DO BRASIL')||(texto.includes('EXTRATO DE CONTA CORRENTE')&&
+       (texto.includes('HISTÓRICO')||texto.includes('HISTORICO'))&&
+       (texto.includes('LOTE')||texto.includes('(+)')||texto.includes('(-)')))) return 'BB';
+    // Segunda alternativa: extrato de TERMINAL de autoatendimento da Caixa. Ele não diz
+    // "Internet Banking" nem "Extrato por período", e o nome do banco sai destruído no OCR
+    // ("CAIXAECONOLUCAFEDERAL"), então nenhum marcador antigo pegava e o arquivo caía no
+    // fallback Bradesco, rendendo ZERO — era o `<extrato de referencia>`, 13 páginas. Os marcadores
+    // usados aqui são os títulos impressos pelo terminal, que o OCR lê bem.
+    // "CAIXA" sozinho + "extrato por período" basta: no PDF escaneado o OCR lê só a marca
+    // do logo ("CAIXA"), sem "ECONOMICA", e o arquivo caía no fallback Bradesco — 3 páginas
+    // de extrato real da Caixa rendendo zero. A dupla é específica o bastante: nenhum outro
+    // banco aqui usa o título "Extrato por período".
+    if((texto.includes('CAIXA ECONOMICA')||texto.includes('CAIXA FEDERAL')||texto.includes('CAIXA ECONÔMICA')||
+        (texto.includes('CAIXA')&&texto.includes('EXTRATO POR PER')))&&
+       (texto.includes('INTERNET BANKING')||texto.includes('EXTRATO POR PER'))) return 'CAIXA';
+    if(texto.includes('PARA SIMPLES CONFER')||
+       (texto.includes('AUTOATENDIMENTO')&&texto.includes('MOVIMENTA')&&texto.includes('NR.DOC'))) return 'CAIXA';
+    if(texto.includes('BANCO C6')||texto.includes('C6 S.A')||(texto.includes('REL. DE EXTRATO')&&texto.includes('D/C'))) return 'C6';
+    // FATURA DE CARTÃO — reconhecida para NÃO cair no fallback Bradesco. Fatura não tem
+    // coluna de saldo nem par débito/crédito: tem pagamento mínimo, encargos e
+    // parcelamento. Passada ao parser de extrato, ela hoje devolve zero por sorte — com
+    // outro layout de fatura devolveria número ERRADO, que é pior que zero num documento
+    // que alimenta pedido judicial. Enquanto o escritório não decidir se fatura entra no
+    // escopo, o app diz que não lê, em vez de fingir que leu.
+    // Exige dois marcadores: um só ('FATURA') aparece em extrato que paga fatura de
+    // cartão ("PAGTO FATURA CARTAO"), e isso não é uma fatura.
+    if((()=>{ const m=['PAGAMENTO MINIMO','PAGAMENTO MÍNIMO','VENCIMENTO DA FATURA',
+        'TOTAL DA FATURA','LIMITE DE CREDITO','LIMITE DE CRÉDITO','CREDITO ROTATIVO',
+        'CRÉDITO ROTATIVO','COMPRAS DO PERIODO','COMPRAS DO PERÍODO','SAQUE PARCELADO',
+        'ENCARGOS'].filter(k=>texto.includes(k)).length; return m>=2; })()) return 'FATURA';
+    return 'BRADESCO';
+  }catch(e){ return 'BRADESCO'; }
+}
+
+/* ------------------------------ PARSERS ---------------------------------- */
+function _pv(txt){ if(!txt) return null; const v=parseFloat(String(txt).replace(/[R$\s]/g,'').replace(/\./g,'').replace(',','.')); return isNaN(v)?null:Math.abs(v); }
+// dd/mm/aaaa -> aaaa-mm-dd. Entrada não reconhecida devolve '' (cai em semData e é
+// avisado na UI) — assumir o ano corrente jogava o lançamento no período recente em
+// silêncio, invertendo justamente o resultado que o app existe para apurar.
+function _nd(d){
+  const m=String(d||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  if(!m) return '';
+  let [,dd,mm,y]=m;
+  if(y.length===2) y=(+y>=70?'19':'20')+y;
+  const dt=+dd, mt=+mm;
+  if(dt<1||dt>31||mt<1||mt>12) return '';
+  return `${y}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;
+}
+// Agrupa os tokens em linhas de leitura (de cima para baixo, esquerda para direita).
+// A ordenação é por y puro — ordem TOTAL. O comparador anterior misturava tolerância
+// com posição (|dy|>yGap ? dy : dx), o que não é transitivo (a≈b, b≈c, mas a≢c) e faz
+// o sort do V8 devolver ordem indefinida. Quantizar y também não serve: dois tokens a
+// 2pt de distância podem cair em faixas diferentes e a linha se parte no meio.
+// Aqui a tolerância fica só onde ela é válida — na varredura sequencial — e cada
+// linha é reordenada por x no fim.
+// `encadear`: mede o vão contra a ÚLTIMA linha vista, não contra a primeira do grupo.
+// Necessário no Bradesco, onde a descrição ocupa várias sub-linhas e a linha do VALOR
+// cai no meio delas (ex.: y 599,11 "PACOTE DE SERVICOS" / 594,11 valor / 589,11
+// "PACOTE SERVICO PADRO"). Medindo contra a primeira, a 2ª linha da descrição sobrava
+// e era colada na transação seguinte — o saque virava "cesta".
+// Medido nas amostras: sub-linhas da mesma transação ficam a 4,5 pt (58,5% dos vãos) e
+// o menor vão entre transações distintas é 12,7 pt, então yGap 7 encadeado separa bem.
+// Fica desligado por padrão: os parsers de linha única (BB, Caixa, Itaú, C6) casam a
+// transação inteira com uma regex e juntar duas linhas ali perderia as duas.
+function _agrupaLinhas(items, yGap, encadear){
+  const s=[...items].sort((a,b)=>
+    (b.transform[5]-a.transform[5]) || (a.transform[4]-b.transform[4]));
+  const rows=[]; let cur=null, ref=null;
+  for(const it of s){
+    const y=it.transform[5];
+    if(!cur||Math.abs(y-ref)>yGap){ cur={y,items:[]}; rows.push(cur); }
+    ref = encadear ? y : cur.y;
+    cur.items.push({x:it.transform[4],txt:it.str.trim()});
+  }
+  for(const r of rows) r.items.sort((a,b)=>a.x-b.x);
+  return rows;
+}
+function _linhas(items, yGap){
+  return _agrupaLinhas(items,yGap)
+    .map(r=>r.items.map(i=>i.txt).filter(Boolean).join(' ').trim())
+    .filter(t=>t.length>0);
+}
+function _rows(items, yGap){ return _agrupaLinhas(items, yGap); }
+// NÃO existe deduplicação por conteúdo. Dentro de uma passada cada linha do extrato
+// gera um item, então toda coincidência de data+descrição+valor é cobrança repetida
+// verdadeira (pacote de serviços cobrado 3x no mesmo dia soma R$ 38,70, não R$ 12,90).
+// O risco real — o mesmo período vindo em dois PDFs enviados juntos — é detectado em
+// `avisarSobreposicao` e reportado ao usuário, sem descartar nada em silêncio.
+function avisarSobreposicao(itens){
+  const porArquivo=new Map();
+  for(const it of itens){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(it.data||'')) continue;
+    const a=it._arquivo||''; const f=porArquivo.get(a)||{min:it.data,max:it.data};
+    if(it.data<f.min) f.min=it.data; if(it.data>f.max) f.max=it.data;
+    porArquivo.set(a,f);
+  }
+  const arr=[...porArquivo.entries()]; const avisos=[];
+  for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++){
+    const [n1,a]=arr[i], [n2,b]=arr[j];
+    if(a.min<=b.max && b.min<=a.max){
+      const de=a.min>b.min?a.min:b.min, ate=a.max<b.max?a.max:b.max;
+      avisos.push(`<b>${escaparHtml(n1)}</b> e <b>${escaparHtml(n2)}</b> cobrem o mesmo `+
+        `intervalo (${brData(de)} a ${brData(ate)}). Se forem o mesmo extrato, os `+
+        `lançamentos desse trecho estão contados duas vezes — envie só um deles.`);
+    }
+  }
+  return avisos;
+}
+// Abre o PDF uma única vez por arquivo. `detectarTipo` e o parser eram dois `getDocument`
+// sobre o mesmo File: em extrato de 128 páginas isso dobrava a leitura sem ganho.
+// Guarda a Promise (não o documento) para que duas chamadas simultâneas compartilhem a
+// mesma abertura. WeakMap: o cache vai embora junto com o File.
+const _pdfAberto=new WeakMap();
+function _abrir(file){
+  if(_pdfAberto.has(file)) return _pdfAberto.get(file);
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const p=file.arrayBuffer().then(buf=>pdfjsLib.getDocument({data:buf}).promise);
+  _pdfAberto.set(file,p);
+  return p;
+}
+
+// INSS — Histórico de Créditos (competência MM/YYYY -> data)
+async function parseINSS(file){
+  // xComp é a coluna da COMPETÊNCIA (cabeçalho de grupo, à margem esquerda, x≈38).
+  // A faixa não pode ir até 145: o Histórico de Créditos repete, no cabeçalho de
+  // TODA página, um campo MM/AAAA em x≈125 (a competência inicial do benefício).
+  // Com a faixa larga, esse campo reiniciava `comp` a cada página e todos os itens
+  // até a próxima competência real eram datados no mês errado.
+  const CFG={xCode:[70,105],xDesc:[140,430],xVal:[450,535],xComp:[30,80],yGap:8,valMin:0.01,valMax:200000};
+  const pdf=await _abrir(file); const itens=[]; let comp='';
+  for(let p=1;p<=pdf.numPages;p++){
+    const ct=await (await pdf.getPage(p)).getTextContent();
+    for(const row of _rows(ct.items,CFG.yGap)){
+      let code='',desc='',valTxt='',compTxt='';
+      for(const it of row.items){
+        if(!it.txt) continue; const x=it.x;
+        if(x>=CFG.xCode[0]&&x<=CFG.xCode[1]&&/^\d{3}$/.test(it.txt)) code=it.txt;
+        if(x>=CFG.xDesc[0]&&x<=CFG.xDesc[1]) desc+=(desc?' ':'')+it.txt;
+        if(x>=CFG.xVal[0]&&x<=CFG.xVal[1]){ if(it.txt.includes('R$')||(/[\d,]/.test(it.txt)&&it.txt.length>2)) valTxt=it.txt; }
+        if(x>=CFG.xComp[0]&&x<=CFG.xComp[1]&&/^\d{2}\/\d{4}$/.test(it.txt)) compTxt=it.txt;
+      }
+      if(compTxt&&!code){ comp=compTxt; continue; }
+      if(code&&desc){
+        const v=_pv(valTxt); if(v===null||v<CFG.valMin||v>CFG.valMax) continue;
+        // Sem competência conhecida a data fica VAZIA (entra em semData e é avisado).
+        // Usar a data de hoje jogava o lançamento no período recente em silêncio.
+        const data=comp?`${comp.split('/')[1]}-${comp.split('/')[0].padStart(2,'0')}-01`:'';
+        // Código 101 = "Valor Total de MR do Período" é o valor BRUTO/base, não um
+        // desconto — marca como crédito p/ não poluir o total de descontos.
+        // Sinal no Histórico de Créditos. Duas evidências, nesta ordem:
+        //   1) código 1xx = valor do benefício (101 total de MR, 104 13º salário, 137);
+        //   2) a própria descrição, quando diz que é pagamento de benefício.
+        // O código sozinho não basta: `218 · "13. SALARIO PAGO COMPETENCIAS ANTERIORES"`
+        // é CRÉDITO com código 2xx — R$ 4.302,50 num extrato real de 43 páginas entravam
+        // como desconto. Antes disso, só o 101 era crédito e o 13º salário inteiro
+        // (R$ 17.210) ia para o lado errado. Sem a tabela oficial de rubricas do INSS a
+        // descrição é a evidência mais confiável que o documento oferece — e é o próprio
+        // documento falando, não palpite nosso.
+        const BENEFICIO = /SALARIO|DECIMO.?TERCEIRO|VALOR TOTAL DE MR|ABONO|RESTITUICAO/;
+        const tipo = (/^1\d\d$/.test(code) ||
+                      BENEFICIO.test(normalizarTexto(desc))) ? 'C' : 'D';
+        itens.push({data, desc:desc.trim(), tipo, valor:v});
+      }
+    }
+  }
+  return itens;
+}
+
+async function parseC6(file){
+  const CFG={yGap:6,valMin:0.01,valMax:200000}; const pdf=await _abrir(file); const itens=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const ct=await (await pdf.getPage(p)).getTextContent();
+    for(const linha of _linhas(ct.items,CFG.yGap)){
+      const up=linha.toUpperCase();
+      if(up.includes('SALDO')||up.includes('DESCRI')||up.includes('EXTRATO')||up.includes('AGÊNCIA')||up.includes('AGENCIA')||up.includes('CONTA CORRENTE')) continue;
+      const m=linha.match(/^(\d{2}\/\d{2}\/\d{4})\s+(.+?)\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s+([DC])\s*$/);
+      if(!m) continue; const v=_pv(m[3]); if(!v||v<CFG.valMin||v>CFG.valMax) continue;
+      const desc=m[2].replace(/\s+\d{6,}\s*$/,'').trim().toUpperCase();
+      itens.push({data:_nd(m[1]),desc,tipo:m[4]==='D'?'D':'C',valor:v});
+    }
+  }
+  return itens;
+}
+
+async function parseBB(file){
+  const CFG={yGap:8,valMin:0.01,valMax:200000}; const pdf=await _abrir(file); const itens=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const ct=await (await pdf.getPage(p)).getTextContent();
+    for(const linha of _linhas(ct.items,CFG.yGap)){
+      const up=linha.toUpperCase();
+      // Compacta letras espaçadas antes de testar: há rodapé impresso como "S A L D O",
+      // que passava pelo filtro e virava lançamento (R$ 0,63 na amostra do BB).
+      const upc=up.replace(/(?<=\b[A-Z]) (?=[A-Z]\b)/g,'');
+      if(upc.includes('SALDO')||up.includes('LANÇAMENTOS')||up.includes('LANCAMENTOS')||up.includes('DIA  LOTE')||up.includes('HISTÓRICO')||up.includes('HISTORICO  VALOR')||up.includes('EXTRATO DE CONTA')) continue;
+      // Centavos OBRIGATÓRIOS: `[\d.,]+` casava número de documento e de lote como valor
+      // (invariante 6 do AGENTS.md).
+      let m=linha.match(/^(\d{2}\/\d{2}\/\d{4})\s+\d+\s+\d+\s+(.+?)\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s+\(([+-])\)$/)||linha.match(/^(\d{2}\/\d{2}\/\d{4})\s+(.+?)\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s+\(([+-])\)$/);
+      if(!m) continue; const v=_pv(m[3]); if(!v||v<CFG.valMin||v>CFG.valMax) continue;
+      itens.push({data:_nd(m[1]),desc:m[2].trim().toUpperCase(),tipo:m[4]==='+'?'C':'D',valor:v});
+    }
+  }
+  return itens;
+}
+
+// Caixa — EXTRATO DE TERMINAL ("para simples conferência"). Layout distinto o bastante
+// para ter função própria: o parser antigo de Caixa continua NÃO VERIFICADO (nunca houve
+// amostra dele) e não se toca aqui.
+//
+// O que este layout tem de diferente, e por que cada parte existe:
+//   - data é DD/MM, SEM ANO. O ano vem do cabeçalho do terminal ("DATA: 17/06/2024") e mês
+//     posterior ao da emissão é do ano anterior — extrato olha para trás. Sem cabeçalho
+//     legível a data fica vazia e conta em `semData` (invariante 3), nunca se chuta.
+//   - o sinal é SUFIXO do valor ("0,45C", "1.234,56D"), não coluna nem menos.
+//   - a página 1 traz um bloco "SALDOS POR DATA LIMITE" que é uma lista de data+valor —
+//     SALDO, não lançamento. Por isso só se lê depois de "MOVIMENTAÇÃO".
+//   - o OCR às vezes lê o ponto de milhar como vírgula ("1,879,63"). Normalizar separador
+//     não inventa dígito: valor não tem duas vírgulas decimais.
+const RX_CX_VAL=/^(\d{1,3}(?:[.,]\d{3})*,\d{2})([CD])$/;
+async function parseCaixaTerminal(pdf){
+  const CFG={yGap:8,valMin:0.01,valMax:200000}; const itens=[];
+  let refMes=0, refAno=0;
+  for(let p=1;p<=pdf.numPages;p++){
+    const ct=await (await pdf.getPage(p)).getTextContent();
+    const cab=ct.items.map(i=>i.str).join(' ')
+      .match(/DATA:\s*(\d{2})\/(\d{2})\/(\d{4})/);
+    if(cab){ refMes=+cab[2]; refAno=+cab[3]; }
+    let dentro=false;
+    for(const row of _rows(ct.items,CFG.yGap)){
+      const up=row.items.map(i=>i.txt).join(' ').toUpperCase();
+      if(up.includes('MOVIMENTA')){ dentro=true; continue; }
+      if(!dentro) continue;                       // bloco de SALDOS ainda
+      if(/S\s*A\s*L\s*D\s*O/.test(up)||up.includes('TOTAL')||up.includes('NR.DOC')||
+         up.includes('HIST')||up.includes('CLIENTE')||up.includes('AGÊNCIA')||
+         up.includes('AGENCIA')) continue;
+      const dt=row.items.find(i=>/^\d{2}\/\d{2}$/.test(i.txt));
+      if(!dt) continue;
+      const vals=row.items.filter(i=>RX_CX_VAL.test(i.txt)&&i.x>dt.x)
+                          .sort((a,b)=>a.x-b.x);
+      if(!vals.length) continue;
+      const g=vals[0].txt.match(RX_CX_VAL);
+      const v=_pv(g[1].replace(/,(?=\d{3}\b)/g,'.'));
+      if(!v||v<CFG.valMin||v>CFG.valMax) continue;
+      const [,dd,mm]=dt.txt.match(/^(\d{2})\/(\d{2})$/);
+      let data='';
+      if(refAno){ const ano=(+mm>refMes)?refAno-1:refAno; data=`${ano}-${mm}-${dd}`; }
+      const desc=row.items.filter(i=>i.x>dt.x&&i.x<vals[0].x&&!/^\d+$/.test(i.txt)&&
+                                     !RX_CX_VAL.test(i.txt))
+        .map(i=>i.txt).join(' ').replace(/\s+/g,' ').trim().toUpperCase();
+      if(!desc) continue;
+      itens.push({data,desc,tipo:g[2]==='C'?'C':'D',valor:v});
+    }
+  }
+  return itens;
+}
+async function parseCaixa(file){
+  const CFG={yGap:8,valMin:0.01,valMax:200000}; const pdf=await _abrir(file); const itens=[];
+  {  // qual das duas variantes de Caixa é esta? decide pelo título impresso
+    const t0=(await (await pdf.getPage(1)).getTextContent()).items
+      .map(i=>i.str).join(' ').toUpperCase();
+    if(t0.includes('PARA SIMPLES CONFER')||t0.includes('AUTOATENDIMENTO'))
+      return parseCaixaTerminal(pdf);
+  }
+  for(let p=1;p<=pdf.numPages;p++){
+    const ct=await (await pdf.getPage(p)).getTextContent();
+    for(const linha of _linhas(ct.items,CFG.yGap)){
+      const up=linha.toUpperCase();
+      if(up.includes('DATA MOV')||up.includes('INTERNET BANKING')||up.includes('EXTRATO POR')||up.includes('CLIENTE:')||up.includes('CONTA:')||up.includes('DATA:')||up.includes('NR. DOC')||up.includes('HISTÓRICO  VALOR')) continue;
+      // Centavos obrigatórios; o par valor+C/D capturado é o PRIMEIRO da linha — quando
+      // há um segundo par, ele é o saldo (invariante 6).
+      // Depois da data pode vir HORA (`28/03/2025- 08:26:49`) e/ou o nº do documento, em
+      // qualquer combinação: o "Extrato por período" traz data+hora, e a variante antiga
+      // traz só o documento. Antes o `\s+\d+\s+` exigia o documento logo após a data e
+      // 3 páginas de extrato real da Caixa rendiam zero.
+      const APOS_DATA='[-\\s]*(?:\\d{2}:\\d{2}(?::\\d{2})?)?[-\\s]*(?:\\d+)?\\s+';
+      const VAL='(\\d{1,3}(?:\\.\\d{3})*,\\d{2})';
+      let m=linha.match(new RegExp('^(\\d{2}\\/\\d{2}\\/\\d{4})'+APOS_DATA+'(.+?)\\s+'+VAL+
+              '\\s+([CD])\\s+\\d{1,3}(?:\\.\\d{3})*,\\d{2}\\s+[CD]$'))
+          ||linha.match(new RegExp('^(\\d{2}\\/\\d{2}\\/\\d{4})'+APOS_DATA+'(.+?)\\s+'+VAL+
+              '\\s+([CD])$'));
+      if(!m) continue; const v=_pv(m[3]); if(!v||v<CFG.valMin||v>CFG.valMax) continue;
+      itens.push({data:_nd(m[1]),desc:m[2].trim().toUpperCase(),tipo:m[4]==='C'?'C':'D',valor:v});
+    }
+  }
+  return itens;
+}
+
+// Itaú — leitura por GEOMETRIA, não por regex ancorada em fim de linha.
+// Dois defeitos do parser anterior (invariante 6 do AGENTS.md):
+//   (a) centavos eram opcionais — `(?:,\d{2})?` — então número de documento no fim da
+//       linha virava valor;
+//   (b) a captura estava ancorada em `$`, pegando o ÚLTIMO número da linha. Quando a
+//       linha traz valor E saldo, o último é o SALDO. É o mesmo defeito já corrigido no
+//       Bradesco ("lia saldo como débito").
+// Geometria medida no extrato real (`<extrato de referencia> - EXTRATOS (1).pdf`): data em x≈31,
+// descrição em x≈96, valor em x≈416-434 e SALDO DO DIA em x≈527-531, em linha própria.
+// Regra adotada, sem x fixo para não amarrar num layout: entre os tokens monetários da
+// linha, o valor é o de MENOR x e o saldo, quando existe na mesma linha, é o de maior.
+// O sinal do próprio token decide débito/crédito (`-44,25` débito, `1.095,00` crédito).
+const MES_ABREV={JAN:1,FEV:2,MAR:3,ABR:4,MAI:5,JUN:6,JUL:7,AGO:8,SET:9,OUT:10,NOV:11,DEZ:12};
+async function parseItau(file){
+  const CFG={yGap:8,valMin:0.01,valMax:200000}; const pdf=await _abrir(file); const itens=[];
+  const RX_VAL=/^-?\d{1,3}(?:\.\d{3})*,\d{2}$/;      // centavos OBRIGATÓRIOS
+  const RX_DATA=/^\d{2}\/\d{2}\/\d{4}$/;
+  // Variante do Itaú que datou a linha como "01/ago" — dia e mês abreviado, SEM ANO. O ano
+  // só existe no cabeçalho ("emitido em 24/03/2021"), então é de lá que ele vem; e mês
+  // POSTERIOR ao da emissão é do ano anterior, porque o extrato olha para trás. Sem
+  // cabeçalho legível a data fica vazia e o lançamento conta em `semData` (invariante 3):
+  // datar por chute joga o lançamento para o lado errado do corte de 5 anos.
+  const RX_DMES=/^(\d{1,2})\/([a-zç]{3})\.?$/i;
+  // A referência de emissão é POR DOCUMENTO, não uma só para o arquivo: PDF de cliente vem
+  // com extratos concatenados, cada um com o seu "emitido em". Medido no
+  // `<extrato de referencia> EXTRATO.pdf`: 21 páginas, DOIS cabeçalhos de emissão (p13 abre o segundo).
+  // Fixar o primeiro para todas datava o segundo documento no ano errado — e ano errado
+  // aqui é o lançamento caindo do lado errado do corte de 5 anos (F6).
+  let emiMes=0, emiAno=0;
+  for(let p=1;p<=pdf.numPages;p++){
+    const ct=await (await pdf.getPage(p)).getTextContent();
+    const cab=ct.items.map(i=>i.str).join(' ')
+      .match(/EMITIDO\s+EM\s+(\d{2})\/(\d{2})\/(\d{4})/i);
+    if(cab){ emiMes=+cab[2]; emiAno=+cab[3]; }
+    for(const row of _rows(ct.items,CFG.yGap)){
+      const up=row.items.map(i=>i.txt).join(' ').toUpperCase();
+      if(up.includes('SALDO DO DIA')||up.includes('SALDO (R$)')||up.includes('LANÇAMENTOS')||up.includes('LANCAMENTOS')||up.includes('PERÍODO')||up.includes('EMITIDO EM')||up.includes('AGÊNCIA:')||up.includes('EXTRATO CONTA')) continue;
+      // SALDO INICIAL/ANTERIOR/FINAL não é lançamento: nesta variante ele vem na mesma
+      // forma de uma linha comum (data, texto, valor) e entraria como crédito.
+      if(/S\s*A\s*L\s*D\s*O/.test(up)) continue;
+      let dt=row.items.find(i=>RX_DATA.test(i.txt)), dataIso=null;
+      if(dt){ dataIso=_nd(dt.txt); }
+      else{
+        const dm=row.items.find(i=>RX_DMES.test(i.txt));
+        if(dm){
+          const g=dm.txt.match(RX_DMES), mes=MES_ABREV[g[2].toUpperCase()];
+          if(mes){
+            dt=dm;
+            if(emiAno){
+              const ano=mes>emiMes?emiAno-1:emiAno;
+              dataIso=`${ano}-${String(mes).padStart(2,'0')}-${g[1].padStart(2,'0')}`;
+            } else dataIso='';
+          }
+        }
+      }
+      if(!dt) continue;
+      const vals=row.items.filter(i=>RX_VAL.test(i.txt)&&i.x>dt.x).sort((a,b)=>a.x-b.x);
+      if(!vals.length) continue;
+      const raw=vals[0].txt, v=_pv(raw);
+      if(!v||v<CFG.valMin||v>CFG.valMax) continue;
+      const desc=row.items.filter(i=>i.x>dt.x&&i.x<vals[0].x&&!RX_VAL.test(i.txt))
+        .map(i=>i.txt).join(' ').replace(/\s+/g,' ').trim().toUpperCase();
+      if(!desc) continue;
+      itens.push({data:dataIso===null?_nd(dt.txt):dataIso,desc,
+                  tipo:raw.startsWith('-')?'D':'C',valor:v});
+    }
+  }
+  return itens;
+}
+
+// Bradesco — colunas detectadas pelo cabeçalho (Crédito/Débito/Saldo/Histórico/Docto).
+// Trata descrição multi-linha e herança de data entre linhas. Fallback fixo se
+// o cabeçalho não for encontrado.
+async function parseBradesco(file){
+  const pdf=await _abrir(file); const itens=[];
+  const VAL=/^-?\d{1,3}(?:\.\d{3})*,\d{2}$/;
+  const yGap=7;
+  for(let p=1;p<=pdf.numPages;p++){
+    const ct=await (await pdf.getPage(p)).getTextContent();
+    // linhas como {y, toks:[{x,t}]} — mesmo agrupamento por faixa dos demais parsers
+    const rows=_agrupaLinhas(ct.items,yGap,true)
+      .map(r=>({y:r.y, toks:r.items.filter(i=>i.txt).map(i=>({x:i.x,t:i.txt}))}))
+      .filter(r=>r.toks.length);
+    // colunas via cabeçalho
+    let cCred=null,cDeb=null,cSaldo=null,cHist=null,cDoc=null;
+    for(const r of rows) for(const tk of r.toks){
+      const u=tk.t.toUpperCase();
+      if(cHist===null&&(u.startsWith('HISTÓRICO')||u.startsWith('HISTORICO'))) cHist=tk.x;
+      if(cDoc===null&&u.startsWith('DOCTO')) cDoc=tk.x;
+      if(cCred===null&&(u.startsWith('CRÉDITO')||u.startsWith('CREDITO'))) cCred=tk.x;
+      if(cDeb===null&&(u.startsWith('DÉBITO')||u.startsWith('DEBITO'))) cDeb=tk.x;
+      if(cSaldo===null&&u.startsWith('SALDO (R')) cSaldo=tk.x;
+    }
+    if(cCred===null||cDeb===null){ cHist=cHist??100; cDoc=cDoc??280; cCred=cCred??373; cDeb=cDeb??445; }
+    cHist=cHist??100; cDoc=cDoc??(cCred-90); cSaldo=cSaldo??(cDeb+70);
+    const midCD=(cCred+cDeb)/2, midDS=(cDeb+cSaldo)/2;
+    let descBuf=[], lastDate='';
+    for(const r of rows){
+      const dTok=r.toks.find(tk=>/^\d{2}\/\d{2}\/\d{4}$/.test(tk.t));
+      if(dTok) lastDate=dTok.t;
+      const up=r.toks.map(t=>t.t).join(' ').toUpperCase();
+      if(up.includes('SALDO')||up.startsWith('TOTAL')||up.includes('EXTRATO INEXIST')||up.includes('HISTÓRICO')||up.includes('HISTORICO')){ descBuf=[]; continue; }
+      const descToks=r.toks.filter(tk=>tk.x>=cHist-8&&tk.x<cDoc-5&&!/^\d{2}\/\d{2}\/\d{4}$/.test(tk.t));
+      let credV=null,debV=null;
+      for(const tk of r.toks){
+        if(!VAL.test(tk.t)) continue;
+        if(tk.x>=midDS) continue;     // coluna saldo — ignora
+        if(tk.x<cCred-12) continue;   // à esquerda das colunas de valor: é descrição.
+        // Sem este piso, qualquer texto no formato 9.999,99 dentro da coluna Histórico
+        // era contabilizado como CRÉDITO (só havia limite superior de x).
+        const v=_pv(tk.t); if(v===null) continue;
+        if(tk.x<midCD) credV=v; else debV=v;
+      }
+      const dtxt=descToks.map(t=>t.t).join(' ').trim();
+      if(credV===null&&debV===null){ if(dtxt) descBuf.push(dtxt); continue; }
+      const desc=[...descBuf,dtxt].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+      descBuf=[];
+      const tipo=debV!==null?'D':'C', valor=debV!==null?debV:credV;
+      if(!valor||valor<0.01||valor>200000) continue;
+      if(!lastDate) continue;
+      itens.push({data:_nd(lastDate), desc:(desc||'(SEM DESCRICAO)').toUpperCase(), tipo, valor});
+    }
+  }
+  return itens;
+}
+
+// ------------------------------ OCR (PDF escaneado) ------------------------
+// PDFs de imagem não têm camada de texto. Renderiza cada página num canvas com
+// PDF.js e passa no Tesseract (português). O reconhecimento é aproximado — os
+// itens vêm marcados com _ocr:true para a UI avisar que precisam de conferência.
+async function _renderPagina(pdf, n, escala){
+  const pg=await pdf.getPage(n);
+  const vp=pg.getViewport({scale:escala||2});
+  const canvas=document.createElement('canvas');
+  canvas.width=vp.width; canvas.height=vp.height;
+  await pg.render({canvasContext:canvas.getContext('2d'), viewport:vp}).promise;
+  return canvas;
+}
+// Converte o resultado do Tesseract para o MESMO formato que o PDF.js entrega, com
+// posição: {str, transform:[1,0,0,1,x,y]}. É o que permite reaproveitar os seis parsers
+// já corrigidos em vez de escrever um sétimo. Ler `data.text` linha a linha e pegar o
+// último número como valor devolveria a coluna SALDO — o mesmo defeito que já foi
+// corrigido no Bradesco — e perderia a distinção crédito/débito por coluna.
+// O canvas mede y de cima para baixo; o PDF.js, de baixo para cima.
+const OCR_ESCALA=3;          // ~300 dpi: mínimo para dígito de centavo
+const OCR_CONF_MIN=30;       // abaixo disso é ruído, descarta
+const OCR_CONF_DUVIDA=60;    // entre 30 e 60 conta, mas avisa
+let _ocrInfo={duvidosas:0,total:0,semSinal:0};
+function _itensOCR(data, escala, alturaCanvas){
+  const out=[];
+  for(const w of (data.words||[])){
+    const t=(w.text||'').trim();
+    if(!t || w.confidence<OCR_CONF_MIN) continue;
+    _ocrInfo.total++;
+    if(w.confidence<OCR_CONF_DUVIDA) _ocrInfo.duvidosas++;
+    out.push({str:t, transform:[1,0,0,1, w.bbox.x0/escala, (alturaCanvas-w.bbox.y1)/escala]});
+  }
+  return out;
+}
+// Parser de linha TOLERANTE para OCR: agrupa as palavras por y, e em cada linha acha
+// uma data e o último valor monetário. Não depende de coluna x (que o OCR entrega
+// com ruído) — por isso recupera extratos que o parser-por-coluna zera. Sem distinção
+// crédito/débito (assume débito); a trava de movimentação/exclusão e o catálogo filtram
+// depois. Usado como rede: fica com o resultado que extrai MAIS lançamentos.
+function _parseOCRgenerico(paginas){
+  const itens=[], yGap=4;
+  for(const pag of paginas){
+    const s=[...pag].sort((a,b)=>Math.abs(b.transform[5]-a.transform[5])>yGap?b.transform[5]-a.transform[5]:a.transform[4]-b.transform[4]);
+    let cur=null; const linhas=[];
+    for(const it of s){ const y=it.transform[5]; if(!cur||Math.abs(y-cur.y)>yGap){cur={y,txt:''};linhas.push(cur);} cur.txt+=(cur.txt?' ':'')+it.str; }
+    for(const L of linhas){
+      const dm=L.txt.match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{2,4})/); if(!dm) continue;
+      // Captura o sinal junto do número: sem ele não há como saber se é débito ou crédito.
+      const vs=[...L.txt.matchAll(/(-?\d{1,3}(?:\.\d{3})*,\d{2})/g)]; if(!vs.length) continue;
+      // Layout típico: data ... VALOR SALDO. Com 2+ valores, o último é o saldo — pega o
+      // penúltimo. Com 1, é o próprio valor. (Nº de documento não tem ',dd' e não casa.)
+      const bruto=(vs.length>=2?vs[vs.length-2]:vs[vs.length-1])[1];
+      const valor=_pv(bruto); if(!valor||valor<0.01||valor>200000) continue;
+      const data=_nd(dm[1]+'/'+dm[2]+'/'+dm[3]); if(!data) continue;
+      // SINAL — F25 (segunda metade): `tipo:'D'` fixo fazia TODO crédito entrar como
+      // débito, inclusive o depósito do benefício do INSS, e somar no total de descontos.
+      // Dos 5 arquivos escaneados do cliente, 2 são do INSS. Ordem de evidência:
+      //   1) sinal no próprio token;  2) marcador (+)/(-) da linha (BB);  3) coluna D/C.
+      // Sem nenhuma evidência, entra como CRÉDITO e fica marcado: num documento que
+      // alimenta pedido judicial, subestimar é defensável, transformar o depósito do
+      // cliente em desconto não é.
+      let tipo=null;
+      if(bruto.startsWith('-')) tipo='D';
+      else if(/\(-\)/.test(L.txt)) tipo='D';
+      else if(/\(\+\)/.test(L.txt)) tipo='C';
+      else if(/(^|\s)D(\s|$)/.test(L.txt)) tipo='D';
+      else if(/(^|\s)C(\s|$)/.test(L.txt)) tipo='C';
+      const semSinal = tipo===null;
+      if(semSinal){ tipo='C'; _ocrInfo.semSinal++; }
+      let desc=L.txt.replace(dm[0],' '); vs.forEach(m=>desc=desc.replace(m[0],' '));
+      desc=normalizarTexto(desc)||'(SEM DESCRICAO)';
+      itens.push({data, desc, tipo, valor, ...(semSinal?{_semSinal:true}:{})});
+    }
+  }
+  // SEM deduplicação por conteúdo — F2 e invariante 2 do AGENTS.md. A chave
+  // `data|desc|valor` apagava cobrança repetida verdadeira: três tarifas iguais no mesmo
+  // dia viravam uma (R$ 38,70 -> R$ 12,90, -66,7%). Em página de OCR o risco é MAIOR, não
+  // menor: a descrição sai abreviada e com erro de reconhecimento, o que aumenta a
+  // colisão de chave. Sobreposição entre arquivos é tratada em `avisarSobreposicao`.
+  return itens;
+}
+async function parseOCR(file, onProgress){
+  if(typeof Tesseract==='undefined') throw new Error('OCR (Tesseract.js) não carregou — verifique a internet.');
+  const pdf=await _abrir(file);
+  const worker=await Tesseract.createWorker('por');
+  _ocrInfo={duvidosas:0,total:0,semSinal:0};
+  const paginas=[];
+  try{
+    for(let p=1;p<=pdf.numPages;p++){
+      if(onProgress) onProgress(p, pdf.numPages);
+      const canvas=await _renderPagina(pdf,p,OCR_ESCALA);
+      const {data}=await worker.recognize(canvas);
+      paginas.push(_itensOCR(data, OCR_ESCALA, canvas.height));
+    }
+  } finally { await worker.terminate(); }
+  if(!paginas.some(p=>p.length)) return [];
+  // Documento sintético com a mesma interface que os parsers consomem, injetado no
+  // cache de `_abrir` sob uma chave própria — assim `detectarTipo` e o parser rodam
+  // sobre o texto do OCR sem que nenhum deles precise saber que veio de imagem.
+  const chave={ocr:true};
+  _pdfAberto.set(chave, Promise.resolve({
+    numPages: paginas.length,
+    getPage: n=>Promise.resolve({getTextContent:()=>Promise.resolve({items:paginas[n-1]})})
+  }));
+  const tipo=await detectarTipo(chave);
+  const parser=PARSERS[tipo]||parseBradesco;
+  const viaColuna=await parser(chave);
+  const viaLinha=_parseOCRgenerico(paginas);
+  const itens = viaLinha.length > viaColuna.length ? viaLinha : viaColuna;
+  return itens.map(it=>({...it, _ocr:true, _tipoOcr:tipo}));
+}
+
+// Tokens do leitor Python (`ler_extrato.py --tokens`). Formato:
+//   {arquivo, paginas:[ [{str,x,y,conf?}, ...], ... ], ocr:[n de pagina, ...]}
+//
+// Por que este caminho existe: PDF escaneado e PDF com fonte quebrada nao tem camada de
+// texto utilizavel, e o Tesseract.js no navegador nao termina (>75 s/pagina, aba
+// congelada). O Python resolve a parte que e dele — extrair token com coordenada, por
+// texto ou por OCR local — e devolve no MESMO contrato que o PDF.js entrega. Os seis
+// parsers geometricos rodam sem saber de onde o token veio, exatamente como em `parseOCR`.
+//
+// A alternativa era o Python parsear e mandar CSV. Foi tentada e falhou por medicao
+// (20/08): sem coordenada nao ha coluna, e sem coluna o extrato tabular sai 3,0x no
+// Bradesco e 2,0x no Itau (coluna de saldo somada como valor — invariante 6).
+async function parseTokens(file){
+  let d;
+  try{ d=JSON.parse(await file.text()); }
+  catch(e){ throw new Error('JSON invalido: '+e.message); }
+  if(!d||!Array.isArray(d.paginas)) throw new Error('nao parece saida de --tokens (falta "paginas")');
+  const chave={tokens:true};
+  _pdfAberto.set(chave, Promise.resolve({
+    numPages: d.paginas.length,
+    getPage: n=>Promise.resolve({getTextContent:()=>Promise.resolve({
+      items:(d.paginas[n-1]||[]).map(i=>({str:String(i.str),
+                                          transform:[1,0,0,1,+i.x,+i.y]}))})})
+  }));
+  const tipo=await detectarTipo(chave);
+  if(tipo==='IMAGEM') return {tipo, itens:[], ocr:d.ocr||[], conf:null};
+  const itens=await (PARSERS[tipo]||parseBradesco)(chave);
+  // Confianca do OCR, quando houver: o token traz `conf` (0-100) so nas paginas de imagem.
+  let tot=0,duv=0;
+  for(const pg of d.paginas) for(const t of pg){ if(t.conf===undefined) continue;
+    tot++; if(t.conf<OCR_CONF_DUVIDA) duv++; }
+  const ocr=(d.ocr||[]);
+  // Marcacao de origem (invariante 7): nao ha como saber, do item devolvido pelo parser,
+  // de qual pagina ele veio. Em documento MISTO isso marca item de camada de texto como
+  // OCR — erra para o lado seguro, que e avisar demais e nunca de menos. As paginas de
+  // OCR vao listadas no aviso para conferencia dirigida.
+  if(ocr.length) itens.forEach(it=>{ it._ocr=true; it._tipoOcr=tipo; });
+  return {tipo, itens, ocr, conf: tot?{tot,duv}:null};
+}
+
+const PARSERS={INSS:parseINSS,C6:parseC6,BB:parseBB,CAIXA:parseCaixa,ITAU:parseItau,BRADESCO:parseBradesco};
+const TIPO_LABEL={INSS:'INSS (Histórico de Créditos)',C6:'Banco C6',BB:'Banco do Brasil',CAIXA:'Caixa',ITAU:'Itaú',BRADESCO:'Bradesco',IMAGEM:'PDF sem texto (escaneado)',FATURA:'Fatura de cartão de crédito'};
+
+/* --------------------------- DIVISÃO POR PERÍODO ------------------------- */
+// Lista branca de COBRANÇA: só estas rubricas somam no total dos dois períodos.
+//
+// Duas decisões do escritório definem esta lista, e nenhuma delas é técnica — não mexer
+// sem instrução do Paulo:
+//
+// 19/08 — rubrica que é PRINCIPAL DE OPERAÇÃO (parcela de empréstimo, gasto com cartão,
+//   adiantamento a depositante, baixa antecipada, reorganização financeira, operação
+//   vencida, aplicação automática) fica IDENTIFICADA e rotulada na tela, mas FORA do
+//   total. Daí a lista ser explícita: `new Set(LIBRARY.RUBRICS.map(r=>r[0]))` joga o
+//   principal de operação dentro do total e anula a separação.
+// 20/08 — RMC, RCC e CESTA (pacote de serviços) NÃO ENTRAM na análise. Não existem como
+//   rubrica no catálogo e não devem ser reintroduzidas: `PACOTE DE SERVICOS`,
+//   `Tarifa Pacote de Servicos`, `CONSIGNACAO - CARTAO` e `EMPRESTIMO SOBRE A RMC`
+//   ficam fora do total por decisão de escopo, não por falha de leitura.
+//
+// Juros genérico e IOF também não têm rubrica no catálogo e ficam fora. Entram apenas
+// como `DIV_ATRASO` ('JUROS DE ATRASO', 'MULTA ATRASO', 'MORA') e `MORA_CEL`, que são
+// rubricas do catálogo. Se o escritório quiser juros e IOF no total, é decisão dele:
+// acrescentar rubrica em RUBRICS e o código aqui.
+//
+// Também fica fora, e isso é técnico: MOVIMENTAÇÃO do cliente — PIX, TED/DOC,
+// transferência, compra no cartão, saque, boleto, aplicação/resgate. Vai para o quadro
+// "não classificado", visível, fora do total. (Feedback da cliente: "tá lendo pix".)
+// As 19 rubricas que SOMAM no total, idênticas a rubricas-catalogo.md (fonte).
+// FORA do total (principal de operação/movimento): INV_FACIL, GASTO_C_CRED,
+// PARC_CRED_PESS, AD_DEPOSITANTE, BX_ANT_FIN, OP_VENCIDAS, REORG_FINAN.
+const RUBRICAS_DESCONTO = new Set([
+  'VIDA_PREV_VENDA_CASADA','SEGURO_CARTAO','SEGURO_CONTRATO',
+  'SEGURO_EXTRATO','SAQUE_TERMINAL','SAQUE_CORRESPONDENTE','SAQUE_PESSOAL',
+  'EMISSAO_EXTRATO','EXTRATO_MOVIMENTO','EXTRATO_MES','MORA_CEL',
+  'DIV_ATRASO','TIT_CAP','ANUIDADE','COBRANCA_IND',
+  'REG_LANCAMENTO','2VIA_CART_DEBITO','DOC_TED','EXIBICAO',
+  'MORA','PARC_AUTOMATICO','TARIFA_CAD','INCORP_BANCOS',
+  'TARIFA_IND','ENERGIA_TARIFAS','JUROS_NC','AEREAS',
+  'GRAT_PMAM','ANUIDADE_CARTAO','ENCARGO_LIM_CRED','MORA_CRED_PESSOAL',
+  'TARIFA_AVALIACAO','SAQUE_CORRESPONDETE'
+]);
+// Lançamentos que COMEÇAM com um destes marcadores são movimentação do cliente: o que
+// vem depois é nome de estabelecimento ou de beneficiário, não a natureza da cobrança.
+// Sem esta trava, a busca por palavra dentro da descrição produzia falso positivo:
+// "COMPRA ELO DEBITO VISTA MERCEARIA E CESTA EX" virava rubrica CESTA (compra de
+// mercearia) e "PAGTO ELETRON COBRANCA SEGURO DE CARRO" virava rubrica SEGURO (o
+// seguro do carro do cliente, pago em boleto) — nas amostras esse último respondia por
+// 100% do bloco "período anterior". Só o prefixo é testado, então "TAR SAQUE 24H"
+// (tarifa sobre saque) continua sendo reconhecida como tarifa.
+const MOVIMENTACAO = [
+  'COMPRA','SAQUE','PAGTO','PAGAMENTO','PGTO','TRANSFERENCIA','TRANSFERENC','PIX',
+  'TED','DOC ','APLICACAO','RESGATE','DEPOSITO','CREDITO EM CONTA','ENVIO','RECEBIMENTO'
+, 'TRANSF','DEBITO AUTOMATICO','CONTA DE TELEFONE','RSHOP','BANCO HORAS','EMISSAO DE TED','EMISSAO DE DOC','COD LANC','PAGUE FACIL','REGULARIZACAO'];
+function ehMovimentacao(norm){
+  return MOVIMENTACAO.some(p=>norm===p.trim()||norm.startsWith(p.endsWith(' ')?p:p+' '));
+}
+// Três classes, decisão do escritório (19/08):
+//   'desconto'     — cobrança do banco. É o que soma no total dos dois períodos.
+//   'identificado' — rubrica da lista do escritório que é PRINCIPAL de operação, não
+//                    tarifa (parcela de empréstimo, gasto com cartão, adiantamento a
+//                    depositante, baixa antecipada, refinanciamento, boleto). Fica
+//                    reconhecida e rotulada, em quadro próprio, FORA do total.
+//   'nao'          — nenhuma rubrica casou: movimentação do cliente (PIX, compra,
+//                    saque, aplicação).
+// RMC, RCC e CESTA estão FORA da análise (decisão do escritório, reforçada 20/08).
+// Mesmo que a linha case outra rubrica do catálogo — ex.: "EMPRESTIMO SOBRE A RMC"
+// casaria PARC_CRED_PESS por conter EMPREST — se mencionar RMC/RCC/CESTA é forçada
+// para "não classificado", fora do total.
+function ehExcluido(norm){
+  const w=' '+norm+' ';
+  if(w.includes(' RMC ')||w.includes(' RCC ')) return true;
+  return ['RESERVA DE MARGEM','RESERVA MARGEM CONS','CONSIGNACAO CARTAO','CONSIG CARTAO',
+          'CARTAO CONSIG','CONSIGNADO CARTAO','CESTA','PACOTE DE SERVICOS','PACOTE SERV',
+          'CLUBE DE BENEFICIOS','CLUBE BENEFICIO'].some(m=>norm.includes(m));
+}
+function chaveGrupo(it, modo){
+  const norm=normalizarTexto(it.desc);
+  const limpa=norm.replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
+  const r=(ehMovimentacao(norm)||ehExcluido(norm))?null:rubricaFina(norm);
+  const classe = !r ? 'nao' : (RUBRICAS_DESCONTO.has(r) ? 'desconto' : 'identificado');
+  if(modo==='descricao')
+    return {key:limpa||'(sem descrição)', label:limpa||'(sem descrição)', classe};
+  if(r) return {key:'R:'+r, label:rotuloRubrica(r), classe};
+  return {key:'D:'+limpa, label:limpa||'(sem descrição)', classe};
+}
+function dividir(itens, corteISO, opts){
+  const mapa={desconto:new Map(), identificado:new Map(), nao:new Map()};
+  const tot={desconto:{ant:0,rec:0,n:0}, identificado:{ant:0,rec:0,n:0}, nao:{ant:0,rec:0,n:0}};
+  let semData=0, valSemData=0;
+  const usados=[];
+  for(const it of itens){
+    if(opts.soDebitos && it.tipo!=='D') continue;
+    if(!it.data||!/^\d{4}-\d{2}-\d{2}$/.test(it.data)){ semData++; valSemData+=it.valor; continue; }
+    const recente = it.data >= corteISO;
+    const g=chaveGrupo(it,opts.agrupar);
+    const alvo=mapa[g.classe];
+    if(!alvo.has(g.key)) alvo.set(g.key,{label:g.label,ant:0,rec:0,nAnt:0,nRec:0});
+    const G=alvo.get(g.key), T=tot[g.classe];
+    if(recente){ G.rec+=it.valor; G.nRec++; T.rec+=it.valor; } else { G.ant+=it.valor; G.nAnt++; T.ant+=it.valor; }
+    T.n++;
+    usados.push({...it, _periodo:recente?'recente':'anterior', _rubrica:g.label,
+                 _classe:g.classe, _reconhecida:g.classe==='desconto'});
+  }
+  const arruma=m=>[...m.values()].map(g=>({...g,total:g.ant+g.rec,n:g.nAnt+g.nRec}))
+    .sort((a,b)=>b.total-a.total);
+  return {
+    linhas:arruma(mapa.desconto), identif:arruma(mapa.identificado), naoClass:arruma(mapa.nao),
+    totAnt:tot.desconto.ant, totRec:tot.desconto.rec,
+    nAnt:arruma(mapa.desconto).reduce((s,l)=>s+l.nAnt,0),
+    nRec:arruma(mapa.desconto).reduce((s,l)=>s+l.nRec,0),
+    idAnt:tot.identificado.ant, idRec:tot.identificado.rec, nId:tot.identificado.n,
+    outAnt:tot.nao.ant, outRec:tot.nao.rec, nOut:tot.nao.n,
+    semData, valSemData,
+    itens: opts.soRubricas===false ? usados : usados.filter(i=>i._classe!=='nao')};
+}
+
+/* ------------------------------ UI --------------------------------------- */
+const $=s=>document.querySelector(s);
+const fmt=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const brData=iso=>{ const p=iso.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
+// Modo desenvolvedor: só com ?dev=1 na URL. Mostra avisos técnicos e os quadros de
+// "não classificado"/"identificado" (que expõem movimentação e nomes de terceiros).
+// O cliente vê apenas o resultado dos descontos.
+const DEV=new URLSearchParams(location.search).has('dev');
+let ESTADO={itens:[], resultado:null, arquivos:[]};
+
+function initDatas(){
+  const now=new Date();
+  const anoCorte=now.getFullYear()-5;
+  $('#corte').value=`${anoCorte}-01-01`;
+  $('#anoCorte').textContent=anoCorte;
+  const ds=now.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  $('#rodapeData').textContent=ds;
+  // Controles de uso interno some da tela do cliente (aparecem com ?dev=1).
+  if(!DEV){ const f=$('#soRubricas'); if(f&&f.closest('.field')) f.closest('.field').classList.add('hidden'); }
+}
+
+$('#arquivos').addEventListener('change', e=>{
+  ESTADO.arquivos=[...e.target.files];
+  const list=$('#filesList');
+  list.innerHTML=ESTADO.arquivos.map(f=>`<div>&#128196; ${escaparHtml(f.name)} <span style="color:var(--gray-mid)">(${(f.size/1024).toFixed(0)} KB)</span></div>`).join('');
+  $('#btnProc').disabled=ESTADO.arquivos.length===0;
+});
+
+let modoAgrupar='rubrica';
+$('#segAgrupar').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  modoAgrupar=b.dataset.v;
+  [...$('#segAgrupar').children].forEach(x=>x.classList.toggle('on',x===b));
+  if(ESTADO.itens.length) recalcular();
+});
+
+$('#btnProc').addEventListener('click', processar);
+$('#btnLimpar').addEventListener('click', ()=>{
+  ESTADO={itens:[],resultado:null,arquivos:[]};
+  $('#arquivos').value=''; $('#filesList').innerHTML=''; $('#status').textContent='';
+  $('#resultado').classList.add('hidden'); $('#btnProc').disabled=true;
+});
+
+async function processar(){
+  const st=$('#status'); const avisos=[];
+  ESTADO.itens=[]; $('#btnProc').disabled=true;
+  try{
+    for(let i=0;i<ESTADO.arquivos.length;i++){
+      const f=ESTADO.arquivos[i];
+      st.textContent=`Lendo ${f.name} (${i+1}/${ESTADO.arquivos.length})…`;
+      const nome=escaparHtml(f.name);
+      let itens=[];
+      if(/\.json$/i.test(f.name)){
+        // Token com coordenada vindo do leitor Python — nao passa por detectarTipo(File),
+        // que precisa abrir PDF; o tipo sai de dentro do proprio conjunto de tokens.
+        let r;
+        try{ r=await parseTokens(f); }
+        catch(err){ avisos.push(`<b>${nome}</b>: nao foi possivel usar como tokens `+
+          `(${escaparHtml(err.message)}). Gere com <code>python ler_extrato.py --tokens `+
+          `"seu.pdf"</code>.`); continue; }
+        if(!r.itens.length){
+          avisos.push(`<b>${nome}</b>: nenhum lancamento reconhecido nos tokens`+
+            (r.ocr.length?` (${r.ocr.length} pagina(s) vieram de OCR — imagem pode estar `+
+             `ilegivel)`:'')+`.`);
+          continue;
+        }
+        r.itens.forEach(it=>it._arquivo=f.name);
+        let msg=`<b>${nome}</b>: lido do <b>leitor Python</b> como layout `+
+          `${TIPO_LABEL[r.tipo]||r.tipo} — ${r.itens.length} lancamento(s).`;
+        if(r.ocr.length){
+          const pct=r.conf&&r.conf.tot?Math.round(100*r.conf.duv/r.conf.tot):0;
+          msg+=` <b>${r.ocr.length} pagina(s) vieram de OCR</b> (pagina(s) `+
+            `${escaparHtml(r.ocr.slice(0,20).join(', '))}${r.ocr.length>20?'…':''})`+
+            (r.conf?` — ${r.conf.duv} de ${r.conf.tot} palavras (${pct}%) com confianca `+
+              `abaixo de ${OCR_CONF_DUVIDA}%`:'')+
+            `. <b>Confira os valores no PDF antes de usar no laudo.</b>`;
+        }
+        avisos.push(msg);
+        ESTADO.itens.push(...r.itens);
+        st.textContent=`${f.name}: ${r.itens.length} lancamentos (${TIPO_LABEL[r.tipo]||r.tipo}).`;
+        continue;
+      }
+      const tipo=await detectarTipo(f);
+      if(tipo==='IMAGEM'){
+        avisos.push(`<b>${nome}</b>: ${_motivoOcr} — lido por OCR.`);
+        st.textContent=`OCR em ${f.name} (${_motivoOcr}) — pode demorar…`;
+        try{ itens=await parseOCR(f,(p,t)=>{ st.textContent=`OCR ${f.name}: página ${p}/${t}…`; }); }
+        catch(err){ avisos.push(`<b>${nome}</b>: OCR falhou (${escaparHtml(err.message)}).`); continue; }
+        if(!itens.length){ avisos.push(`<b>${nome}</b>: OCR não reconheceu lançamentos (imagem de baixa qualidade). Reenvie um PDF nítido.`); continue; }
+        const dud=_ocrInfo.total?Math.round(100*_ocrInfo.duvidosas/_ocrInfo.total):0;
+        avisos.push(`<b>${nome}</b>: lido por <b>OCR</b> como layout `+
+          `${TIPO_LABEL[itens[0]._tipoOcr]||'Bradesco'} — ${itens.length} lançamento(s). `+
+          `${_ocrInfo.duvidosas} de ${_ocrInfo.total} palavras (${dud}%) saíram com `+
+          `confiança abaixo de ${OCR_CONF_DUVIDA}%. `+
+          (_ocrInfo.semSinal?`${_ocrInfo.semSinal} lançamento(s) sem sinal legível de `+
+            `débito/crédito entraram como CRÉDITO (não somam) — confira no PDF. `:``)+
+          `<b>Confira os valores no PDF antes de usar no laudo.</b>`);
+        itens.forEach(it=>it._arquivo=f.name);
+        ESTADO.itens.push(...itens);
+        st.textContent=`${f.name}: ${itens.length} lançamentos via OCR.`;
+        continue;
+      }
+      if(tipo==='FATURA'){
+        // Não é extrato: é fatura de cartão. Não passa pelo parser de extrato — dizer
+        // "nenhum lançamento reconhecido" aqui seria enganoso, porque o app leu o
+        // arquivo e entendeu o que ele é; o que falta é suporte a esse documento.
+        avisos.push(`<b>${nome}</b>: é <b>fatura de cartão de crédito</b>, não extrato de `+
+          `conta. Esta ferramenta lê extrato — a fatura <b>não foi considerada</b> e nada `+
+          `dela entrou nos totais. Para apurar desconto em fatura, envie o extrato da `+
+          `conta onde a fatura foi debitada.`);
+        st.textContent=`${f.name}: fatura de cartão — não considerada.`;
+        continue;
+      }
+      const parser=PARSERS[tipo]||parseBradesco;
+      try{ itens=await parser(f); }catch(err){ avisos.push(`<b>${nome}</b>: falha ao ler (${escaparHtml(err.message)}).`); continue; }
+      itens.forEach(it=>it._arquivo=f.name);
+      if(itens.length===0) avisos.push(`<b>${nome}</b> (${TIPO_LABEL[tipo]}): nenhum lançamento reconhecido. Confira se o layout é suportado.`);
+      else st.textContent=`${f.name}: ${itens.length} lançamentos (${TIPO_LABEL[tipo]}).`;
+      ESTADO.itens.push(...itens);
+    }
+    if(ESTADO.itens.length===0){
+      $('#avisos').innerHTML=avisos.map(a=>`<div class="warn">${a}</div>`).join('')||'<div class="warn">Nenhum lançamento reconhecido nos arquivos.</div>';
+      $('#resultado').classList.remove('hidden');
+      $('#kpis').innerHTML=''; $('#tblResumo').querySelector('tbody').innerHTML=''; $('#tblItens').querySelector('tbody').innerHTML='';
+      st.textContent='';
+      $('#btnProc').disabled=false; return;
+    }
+    ESTADO._avisos=[...avisos, ...avisarSobreposicao(ESTADO.itens)];
+    recalcular();
+    st.textContent=`Concluído: ${ESTADO.itens.length} lançamentos lidos.`;
+  }catch(err){
+    st.textContent='Erro: '+err.message;
+  }finally{ $('#btnProc').disabled=false; }
+}
+
+function recalcular(){
+  const corte=$('#corte').value;
+  const opts={soDebitos:$('#soDeb').checked, agrupar:modoAgrupar,
+              soRubricas:$('#soRubricas').checked};
+  const r=dividir(ESTADO.itens, corte, opts);
+  ESTADO.resultado=r; ESTADO.corte=corte;
+  render(r, corte);
+}
+
+// Monta um quadro auxiliar (identificado / não classificado). Um helper em vez de dois
+// blocos iguais de HTML.
+function quadro(idBloco, idTabela, linhas, rotuloTotal, ant, rec, n){
+  const bloco=$(idBloco);
+  if(!linhas.length){ bloco.classList.add('hidden'); return; }
+  bloco.classList.remove('hidden');
+  $(idTabela).querySelector('tbody').innerHTML=linhas.map(l=>`
+    <tr>
+      <td class="rubrica">${escaparHtml(l.label)}</td>
+      <td class="r">${fmt(l.ant)}</td>
+      <td class="r">${fmt(l.rec)}</td>
+      <td class="r">${fmt(l.total)}</td>
+      <td class="r">${l.n}</td>
+    </tr>`).join('') + `
+    <tr class="total-row">
+      <td>${rotuloTotal}</td>
+      <td class="r">${fmt(ant)}</td>
+      <td class="r">${fmt(rec)}</td>
+      <td class="r">${fmt(ant+rec)}</td>
+      <td class="r">${n}</td>
+    </tr>`;
+}
+function render(r, corte){
+  const avisos=[...(ESTADO._avisos||[])];
+  if(DEV){
+    if(r.semData>0) avisos.push(`${r.semData} lançamento(s) sem data válida, somando `+
+      `${fmt(r.valSemData)}, ficaram <b>fora</b> da divisão.`);
+    if(r.nId>0) avisos.push(`${r.nId} lançamento(s) em rubrica de principal de operação, `+
+      `somando ${fmt(r.idAnt+r.idRec)}, fora do total.`);
+    if(r.nOut>0) avisos.push(`${r.nOut} lançamento(s) não classificados (movimentação da `+
+      `conta), somando ${fmt(r.outAnt+r.outRec)}, fora do total.`);
+  }
+  $('#avisos').innerHTML=avisos.map(a=>`<div class="warn">${a}</div>`).join('');
+
+  const maior = r.totRec>r.totAnt ? 'rec' : (r.totAnt>r.totRec ? 'ant' : '');
+  $('#kpis').innerHTML=`
+    <div class="kpi ${maior==='ant'?'win':''}">
+      <div class="kpi-label">Período anterior (&lt; ${brData(corte)})</div>
+      <div class="kpi-val">${fmt(r.totAnt)}</div>
+      <div class="kpi-sub">${r.nAnt} lançamento(s)</div>
+      ${maior==='ant'?'<span class="badge-win">Maior acúmulo</span>':''}
+    </div>
+    <div class="kpi ${maior==='rec'?'win':''}">
+      <div class="kpi-label">Período recente (&ge; ${brData(corte)})</div>
+      <div class="kpi-val">${fmt(r.totRec)}</div>
+      <div class="kpi-sub">${r.nRec} lançamento(s) — do corte para cá</div>
+      ${maior==='rec'?'<span class="badge-win">Maior acúmulo</span>':''}
+    </div>
+    <div class="kpi hl">
+      <div class="kpi-label">Total geral de descontos</div>
+      <div class="kpi-val">${fmt(r.totAnt+r.totRec)}</div>
+      <div class="kpi-sub">${r.nAnt+r.nRec} lançamento(s) · ${r.linhas.length} rubrica(s)</div>
+    </div>`;
+
+  const tb=$('#tblResumo').querySelector('tbody');
+  tb.innerHTML=r.linhas.map(l=>`
+    <tr>
+      <td class="rubrica">${escaparHtml(l.label)}</td>
+      <td class="r">${fmt(l.ant)}</td>
+      <td class="r">${fmt(l.rec)}</td>
+      <td class="r">${fmt(l.total)}</td>
+      <td class="r">${l.n}</td>
+    </tr>`).join('') + `
+    <tr class="total-row">
+      <td>TOTAL</td>
+      <td class="r">${fmt(r.totAnt)}</td>
+      <td class="r">${fmt(r.totRec)}</td>
+      <td class="r">${fmt(r.totAnt+r.totRec)}</td>
+      <td class="r">${r.nAnt+r.nRec}</td>
+    </tr>`;
+
+  $('#resumoInfo').textContent=`${r.linhas.length} rubrica(s) · agrupado por ${modoAgrupar==='rubrica'?'rubrica':'descrição literal'}`;
+  $('#resumoPeriodo').innerHTML=`Corte: <b>${brData(corte)}</b>`;
+
+  // Quadros auxiliares — só no modo desenvolvedor (expõem movimentação e nomes de
+  // terceiros; não fazem parte do que o cliente deve receber).
+  if(DEV){
+    quadro('#identif','#tblIdentif',r.identif,'TOTAL IDENTIFICADO (FORA DO TOTAL)',
+           r.idAnt,r.idRec,r.nId);
+    quadro('#naoClass','#tblOutros',r.naoClass,'TOTAL NÃO CLASSIFICADO',
+           r.outAnt,r.outRec,r.nOut);
+  } else {
+    $('#identif').classList.add('hidden');
+    $('#naoClass').classList.add('hidden');
+  }
+
+  const ti=$('#tblItens').querySelector('tbody');
+  const ord=[...r.itens].sort((a,b)=>a.data<b.data?-1:(a.data>b.data?1:0));
+  ti.innerHTML=ord.map(it=>`
+    <tr>
+      <td>${brData(it.data)}</td>
+      <td>${escaparHtml(it.desc)}</td>
+      <td><span class="pill">${escaparHtml(it._rubrica)}</span></td>
+      <td class="r">${fmt(it.valor)}</td>
+      <td>${it._periodo==='recente'?'Recente':'Anterior'}</td>
+      <td style="color:var(--gray-mid);font-size:.72rem">${escaparHtml(it._arquivo||'')}${
+        it._ocr?' <b style="color:var(--red)">· OCR</b>':''}${
+        it._classe==='identificado'?' <b>· fora do total</b>':''}</td>
+    </tr>`).join('');
+
+  $('#resultado').classList.remove('hidden');
+}
+
+/* recalcula ao mudar corte / filtro */
+$('#corte').addEventListener('change', ()=>{ if(ESTADO.itens.length) recalcular(); });
+$('#soDeb').addEventListener('change', ()=>{ if(ESTADO.itens.length) recalcular(); });
+$('#soRubricas').addEventListener('change', ()=>{ if(ESTADO.itens.length) recalcular(); });
+
+/* --------------------------- EXPORTAÇÃO ---------------------------------- */
+// CSV: campo entre aspas com as aspas internas duplicadas (RFC 4180). Sem isso, uma
+// descrição contendo " quebrava a coluna no Excel/LibreOffice.
+const csvTxt=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+const csvNum=v=>Number(v||0).toFixed(2).replace('.',',');
+function baixar(nome, conteudo){
+  const blob=new Blob(['﻿'+conteudo],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$('#btnCsv').addEventListener('click', ()=>{
+  const r=ESTADO.resultado; if(!r) return;
+  const corte=ESTADO.corte;
+  const lin=(rot,a,b,t,n)=>`${csvTxt(rot)};${csvNum(a)};${csvNum(b)};${csvNum(t)};${n}\n`;
+  let csv='Rubrica;Anterior (< '+brData(corte)+');Recente (>= '+brData(corte)+');Total;Lancamentos\n';
+  r.linhas.forEach(l=>{ csv+=lin(l.label,l.ant,l.rec,l.total,l.n); });
+  csv+=lin('TOTAL DE DESCONTOS',r.totAnt,r.totRec,r.totAnt+r.totRec,r.nAnt+r.nRec);
+  if(r.identif.length){
+    csv+='\nRubricas identificadas - principal de operacao (FORA do total)\n';
+    r.identif.forEach(l=>{ csv+=lin(l.label,l.ant,l.rec,l.total,l.n); });
+    csv+=lin('TOTAL IDENTIFICADO',r.idAnt,r.idRec,r.idAnt+r.idRec,r.nId);
+  }
+  if(r.naoClass.length){
+    csv+='\nNao classificados - movimentacao do cliente (FORA do total)\n';
+    r.naoClass.forEach(l=>{ csv+=lin(l.label,l.ant,l.rec,l.total,l.n); });
+    csv+=lin('TOTAL NAO CLASSIFICADO',r.outAnt,r.outRec,r.outAnt+r.outRec,r.nOut);
+  }
+  baixar('divisao-descontos-resumo.csv', csv);
+});
+$('#btnCsvItens').addEventListener('click', ()=>{
+  const r=ESTADO.resultado; if(!r) return;
+  const CLASSE={desconto:'Desconto (soma no total)',
+                identificado:'Identificado (fora do total)',
+                nao:'Nao classificado'};
+  let csv='Data;Descricao;Rubrica;Valor;Periodo;Classe;Origem;Arquivo\n';
+  [...r.itens].sort((a,b)=>a.data<b.data?-1:(a.data>b.data?1:0)).forEach(it=>{
+    csv+=`${brData(it.data)};${csvTxt(it.desc)};${csvTxt(it._rubrica)};${csvNum(it.valor)};`+
+         `${it._periodo==='recente'?'Recente':'Anterior'};`+
+         `${csvTxt(CLASSE[it._classe]||it._classe)};`+
+         `${it._ocr?'OCR (conferir)':'Texto do PDF'};${csvTxt(it._arquivo||'')}\n`;
+  });
+  baixar('divisao-descontos-lancamentos.csv', csv);
+});
+$('#btnPrint').addEventListener('click', ()=>window.print());
+
+// Carregar CSV do leitor Python (ler_extrato.py): pula o PDF e calcula direto.
+// Colunas: data(DD/MM/AAAA);descricao;valor(1234,56);tipo;origem;arquivo
+$('#arquivoCsv').addEventListener('change', async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const txt=await f.text();
+    const linhas=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+    const itens=[];
+    for(let i=1;i<linhas.length;i++){
+      const c=linhas[i].split(';'); if(c.length<3) continue;
+      const p=(c[0]||'').trim().split('/'); if(p.length!==3) continue;
+      const data=`${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+      const valor=parseFloat(String(c[2]||'').replace(/\./g,'').replace(',','.'));
+      if(isNaN(valor)||!/^\d{4}-\d{2}-\d{2}$/.test(data)) continue;
+      itens.push({data, desc:(c[1]||'').trim().toUpperCase(),
+                  tipo:(c[3]||'D').trim()==='C'?'C':'D', valor:Math.abs(valor),
+                  _arquivo:(c[5]||f.name).trim(), _ocr:(c[4]||'').trim()==='ocr'});
+    }
+    if(!itens.length){ $('#csvInfo').innerHTML='<div style="color:var(--red)">CSV sem lançamentos válidos.</div>'; return; }
+    ESTADO.itens=itens; ESTADO._avisos=[];
+    $('#csvInfo').innerHTML=`&#9989; ${itens.length} lançamento(s) carregados de <b>${escaparHtml(f.name)}</b>.`;
+    recalcular();
+    $('#status').textContent=`CSV: ${itens.length} lançamentos.`;
+  }catch(err){ $('#csvInfo').innerHTML='<div style="color:var(--red)">Erro ao ler CSV: '+escaparHtml(err.message)+'</div>'; }
+});
+
+initDatas();
+</script>
+</body>
+</html>
