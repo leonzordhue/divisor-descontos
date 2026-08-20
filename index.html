@@ -363,7 +363,7 @@ function escaparHtml(s){
 // Normaliza p/ comparação: maiúsculas, sem acento e SEM pontuação. Sem a remoção
 // de pontuação, "CESTA BASICA/SERVICO" e "CONSIG.CARTAO" não casavam com nada.
 function normalizarTexto(str){
-  return (str||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+  return (str||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[^A-Z0-9]+/g,' ').trim();
 }
 // Rubrica fina (para agrupamento). Vence a PRIMEIRA rubrica da tabela que casar —
