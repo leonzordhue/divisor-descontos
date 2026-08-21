@@ -421,15 +421,38 @@ function textoUtilizavel(txt){
   return /EXTRATO|CONTA|SALDO|LAN[ÇC]AMENTO|HIST[OÓ]RICO|DATA|VALOR|AG[EÊ]NCIA|CR[EÉ]DITO|D[EÉ]BITO|BENEF[IÍ]CIO|COMPET[EÊ]NCIA/.test(amostra);
 }
 let _motivoOcr='';
+// Preenchido quando o tipo do documento foi identificado por uma página que não a
+// primeira (capa ou separador em branco na frente). Vira aviso na tela: se a folha
+// inicial não tinha texto, vale o operador conferir se o resto do PDF veio inteiro.
+let _avisoSonda='';
 async function detectarTipo(file){
+  _avisoSonda='';   // zera entre arquivos: aviso de um não pode vazar para o próximo
   if(typeof pdfjsLib==='undefined') return 'BRADESCO';
   try{
     const pdf=await _abrir(file);   // reaproveitado pelo parser, sem abrir de novo
-    const pg=await pdf.getPage(1);
-    const ct=await pg.getTextContent();
-    const texto=ct.items.map(i=>i.str).join(' ').toUpperCase();
-    if(texto.replace(/\s/g,'').length<30){ _motivoOcr='sem camada de texto (escaneado)'; return 'IMAGEM'; }
-    if(!textoUtilizavel(texto)){ _motivoOcr='camada de texto ilegível (fonte sem mapa Unicode)'; return 'IMAGEM'; }
+    // Procura a primeira página com texto aproveitável, em vez de julgar só pela
+    // página 1. Documento do escritório costuma abrir com capa, folha de guarda ou
+    // separador digitalizado: a página 1 vem vazia e o arquivo inteiro era descartado
+    // como IMAGEM. Medido num arquivo real do acervo: 25 páginas de Histórico de
+    // Créditos do INSS, com 2.585 tokens já extraídos, perdidas caladas porque a
+    // primeira folha era em branco.
+    // O limite de 6 páginas é de propósito: é o suficiente para vencer capa e
+    // separador, e barato o bastante para não pesar em PDF de centenas de páginas.
+    const LIMITE_SONDA=Math.min(6, pdf.numPages);
+    let texto='', pagUsada=0;
+    for(let p=1;p<=LIMITE_SONDA;p++){
+      const ct=await (await pdf.getPage(p)).getTextContent();
+      const t=ct.items.map(i=>i.str).join(' ').toUpperCase();
+      if(t.replace(/\s/g,'').length>=30 && textoUtilizavel(t)){ texto=t; pagUsada=p; break; }
+      if(!texto) texto=t;   // guarda a melhor tentativa, para o diagnóstico abaixo
+    }
+    if(!pagUsada){
+      _motivoOcr = texto.replace(/\s/g,'').length<30
+        ? `sem camada de texto nas ${LIMITE_SONDA} primeiras páginas (escaneado)`
+        : 'camada de texto ilegível (fonte sem mapa Unicode)';
+      return 'IMAGEM';
+    }
+    if(pagUsada>1) _avisoSonda=`tipo identificado pela página ${pagUsada} (as anteriores vieram sem texto)`;
     if(texto.includes('INSTITUTO NACIONAL DO SEGURO SOCIAL')||texto.includes('HISTORICO DE CREDITOS')||
        texto.includes('HISTÓRICO DE CRÉDITOS')||(texto.includes('COMPETENCIA')&&texto.includes('NIT'))||texto.includes('NIT:')) return 'INSS';
     // A segunda alternativa cobre o extrato do Itaú cujo cabeçalho NÃO traz dois-pontos
@@ -1079,8 +1102,15 @@ function ehMovimentacao(norm){
 function ehExcluido(norm){
   const w=' '+norm+' ';
   if(w.includes(' RMC ')||w.includes(' RCC ')) return true;
+  // 'TAR PACOTE' / 'TARIFA PACOTE' é como o Itaú nomeia a cesta de serviços. Sem
+  // estes termos, "TAR PACOTE ITAU OUT/25" não casava com 'PACOTE DE SERVICOS' nem
+  // com 'PACOTE SERV', caía em rubricaFina, não achava nada e ia para
+  // "não classificado" — some da tela em vez de aparecer como fora de escopo.
+  // A distinção importa: excluído é auditável, não classificado é invisível.
+  // 'PACOTE' sozinho seria largo demais (casaria compra em mercearia).
   return ['RESERVA DE MARGEM','RESERVA MARGEM CONS','CONSIGNACAO CARTAO','CONSIG CARTAO',
           'CARTAO CONSIG','CONSIGNADO CARTAO','CESTA','PACOTE DE SERVICOS','PACOTE SERV',
+          'TAR PACOTE','TARIFA PACOTE','TARIFA DE PACOTE',
           'CLUBE DE BENEFICIOS','CLUBE BENEFICIO'].some(m=>norm.includes(m));
 }
 function chaveGrupo(it, modo){
@@ -1207,6 +1237,7 @@ async function processar(){
         continue;
       }
       const tipo=await detectarTipo(f);
+      if(_avisoSonda) avisos.push(`<b>${nome}</b>: ${_avisoSonda}.`);
       if(tipo==='IMAGEM'){
         avisos.push(`<b>${nome}</b>: ${_motivoOcr} — lido por OCR.`);
         st.textContent=`OCR em ${f.name} (${_motivoOcr}) — pode demorar…`;
@@ -1230,10 +1261,19 @@ async function processar(){
         // Não é extrato: é fatura de cartão. Não passa pelo parser de extrato — dizer
         // "nenhum lançamento reconhecido" aqui seria enganoso, porque o app leu o
         // arquivo e entendeu o que ele é; o que falta é suporte a esse documento.
-        avisos.push(`<b>${nome}</b>: é <b>fatura de cartão de crédito</b>, não extrato de `+
-          `conta. Esta ferramenta lê extrato — a fatura <b>não foi considerada</b> e nada `+
-          `dela entrou nos totais. Para apurar desconto em fatura, envie o extrato da `+
-          `conta onde a fatura foi debitada.`);
+        // A orientação de "envie o extrato da conta" foi retirada em 21/08: na conta a
+        // fatura aparece como um débito único ("PAGTO FATURA CARTAO"), e a anuidade
+        // cobrada DENTRO dela fica invisível. Medido num arquivo real: R$ 60,00 de
+        // Anuidade Diferenciada que só a leitura da fatura encontra.
+        avisos.push(`<b>${nome}</b>: é <b>fatura de cartão de crédito</b>. O navegador não `+
+          `lê o layout de fatura, então ela <b>não entrou nos totais</b> — mas a fatura `+
+          `pode conter cobrança (anuidade, encargos), que no extrato da conta aparece só `+
+          `embutida no pagamento e não é recuperável. Para apurá-la, rode o leitor local `+
+          `com o ano da fatura declarado:<br>`+
+          `<code>python ler_extrato.py --ano AAAA "${escaparHtml(f.name)}"</code><br>`+
+          `e carregue aqui o <b>.lancamentos.csv</b> gerado. O ano é exigido porque a `+
+          `fatura data os lançamentos em DD/MM, sem ano — e sem ele não há como dizer de `+
+          `que lado do corte a cobrança cai.`);
         st.textContent=`${f.name}: fatura de cartão — não considerada.`;
         continue;
       }
