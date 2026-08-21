@@ -13,7 +13,35 @@ let falhas = 0;
 const erro = (m) => { console.log('  ✗ ' + m); falhas++; };
 const ok = (m) => console.log('  ✓ ' + m);
 
-console.log('\n[1/5] sintaxe do <script> e ids do HTML');
+console.log('\n[0/6] a página CARREGA no navegador (script inteiro, motor + UI)');
+{
+  // Este passo é o primeiro de propósito. Os outros conferem se a conta está
+  // certa; este confere se o código chega a rodar. Em 21/08/2026 um U+0000
+  // literal numa regex derrubou o <script> inteiro: a conta estava certa, o
+  // gate estava verde e a página estava morta — o botão "Calcular divisão"
+  // nunca saía de disabled. Conta certa em página que não abre vale zero.
+  const rc = spawnSync('python', [path.join(AQUI, 'varre_controle.py')],
+                       { encoding: 'utf8' });
+  if (rc.status !== 0) {
+    erro('caractere de controle literal no index.html:\n' +
+         (rc.stdout || '').split('\n').filter(l => l.trim())
+           .map(l => '      ' + l).join('\n'));
+  } else ok('nenhum caractere de controle literal');
+
+  const r = roda('carga.mjs');
+  const s = (r.stdout || '') + (r.stderr || '');
+  if (r.status !== 0) {
+    erro('a página não carrega:\n' +
+         s.split('\n').filter(l => l.trim()).slice(0, 14)
+          .map(l => '      ' + l).join('\n'));
+  } else {
+    ok('o script inteiro executa com o DOM simulado');
+    if (/#btnProc habilita/.test(s)) ok('escolher arquivo habilita "Calcular divisão"');
+    else erro('escolher arquivo NÃO habilita "Calcular divisão"');
+  }
+}
+
+console.log('\n[1/6] sintaxe do <script> e ids do HTML');
 {
   const r = roda('sintaxe.mjs');
   const s = r.stdout || '';
@@ -29,7 +57,7 @@ console.log('\n[1/5] sintaxe do <script> e ids do HTML');
   else if (/identificadores removidos: nenhum/.test(s)) ok('nenhuma função removida reapareceu');
 }
 
-console.log('\n[2/5] amostras de modelos/ — fechamento e regressão');
+console.log('\n[2/6] amostras de modelos/ — fechamento e regressão');
 {
   const r = roda('harness.mjs');
   const s = r.stdout || '';
@@ -45,7 +73,7 @@ console.log('\n[2/5] amostras de modelos/ — fechamento e regressão');
   if (zeradas.length) console.log('  ! amostras com 0 lançamentos: ' + zeradas.join(', '));
 }
 
-console.log('\n[3/5] catálogo de rubricas x rubricas-catalogo.md');
+console.log('\n[3/6] catálogo de rubricas x rubricas-catalogo.md');
 {
   const r = roda('conferir_catalogo.mjs');
   const s = r.stdout || '';
@@ -56,7 +84,7 @@ console.log('\n[3/5] catálogo de rubricas x rubricas-catalogo.md');
   }
 }
 
-console.log('\n[4/5] caminho .tokens.json (leitor Python) x caminho PDF');
+console.log('\n[4/6] caminho .tokens.json (leitor Python) x caminho PDF');
 {
   const r = roda('validar_tokens.mjs');
   const s = r.stdout || '';
@@ -69,7 +97,7 @@ console.log('\n[4/5] caminho .tokens.json (leitor Python) x caminho PDF');
   }
 }
 
-console.log('\n[5/5] rota de OCR (Tesseract stub-ado)');
+console.log('\n[5/6] rota de OCR (Tesseract stub-ado)');
 {
   const r = roda('probe_ocr.mjs');
   const s = r.stdout || '';

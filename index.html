@@ -410,7 +410,12 @@ function textoUtilizavel(txt){
   if(letras/total < 0.25) return false;
   // Sinal POSITIVO de corrupção: bloco de símbolos U+00A0–U+00BF e caracteres de
   // controle. Texto em português mal os usa; cifra de fonte os usa muito.
-  const suspeitos=(amostra.match(/[ -¿ -ƀ-ɏ]/g)||[]).length;
+  // Os escapes \uXXXX abaixo sao OBRIGATORIOS, nao questao de estilo: com o
+  // caractere literal, o U+0000 e' trocado por U+FFFD pelo parser de HTML
+  // (exigencia do HTML5), a faixa fica invertida, a regex fica invalida e o
+  // <script> INTEIRO deixa de rodar. Node e Python leem o arquivo direto e
+  // nao reproduzem o defeito -- ver _harness/varre_controle.py.
+  const suspeitos=(amostra.match(/[\u0000-\u001F\u00A0-\u00BF\u0100-\u024F]/g)||[]).length;
   if(suspeitos/total > 0.10) return false;
   // E pelo menos uma palavra do vocabulário bancário tem de aparecer.
   return /EXTRATO|CONTA|SALDO|LAN[ÇC]AMENTO|HIST[OÓ]RICO|DATA|VALOR|AG[EÊ]NCIA|CR[EÉ]DITO|D[EÉ]BITO|BENEF[IÍ]CIO|COMPET[EÊ]NCIA/.test(amostra);
