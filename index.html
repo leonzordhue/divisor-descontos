@@ -78,6 +78,22 @@ td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.rubrica{font-weight:600;color:var(--text)}
 tr.total-row{background:var(--teal-bg)!important;font-weight:700}
 tr.total-row td{color:var(--teal);border-top:2px solid var(--teal-brd)}
+/* Bloco das rubricas identificadas que NÃO somam. Entrou em 21/08, por pedido da
+   cliente: ela via essas rubricas na lista de lançamentos e não na tabela de
+   cima, e disse que ficava "confuso". Ficam na mesma tabela, para o nome
+   aparecer, mas em cinza e fora do TOTAL, para não virarem pedido. */
+tr.sec-row td{background:var(--gray-bg);border-top:2px solid var(--gray-brd);
+  color:var(--text-mid);font-size:.74rem;line-height:1.5;font-weight:400;
+  padding-top:.85rem;padding-bottom:.55rem}
+/* Só o rótulo curto vai em caixa alta. A frase explicativa fica em caixa normal:
+   em maiúsculas ela sai gritada e é justamente o texto que a cliente precisa ler. */
+tr.sec-row td .rot{display:block;font-size:.66rem;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:.25rem}
+tr.sec-row td b{color:var(--red)}
+tr.ident-row td{color:var(--text-mid);background:#FCFDFE}
+tr.ident-row td.rubrica{font-weight:600}
+tr.sub-row{background:var(--gray-bg)!important;font-weight:700}
+tr.sub-row td{color:var(--text-mid);border-top:1px solid var(--gray-brd);font-size:.78rem}
 .pill{display:inline-flex;align-items:center;font-size:.6rem;font-weight:700;padding:.15em .55em;border-radius:100px;background:#EBF5F4;border:1px solid #A8D4D0;color:#0B4A44;white-space:nowrap}
 .warn{background:var(--red-bg);border:1px solid #E8C4C0;color:var(--red);border-radius:8px;padding:.7rem .9rem;font-size:.78rem;margin-bottom:1rem}
 .files-list{font-size:.75rem;color:var(--text-mid);margin-top:.6rem}
@@ -291,12 +307,25 @@ const LIBRARY = Object.freeze({
     ['EXTRATO_MOVIMENTO',         ['EXTRATO DE MOVIMENTO','EXTRATO MOVIMENTO','EXTRATO MOVIMENTACAO','EXTRATO DE MOVIMENTACAO']],
     ['EXTRATO_MES',               ['EXTRATO DO MES','EXTRATO MES','EXTRATO MENSAL']],
     ['MORA_CEL',                  ['MORA CELULAR','MULTA CELULAR','MORA CEL','ATRASO CELULAR','MORA TEL','MORA CONTA DE TELEFONE']],
-    ['DIV_ATRASO',                ['DIVIDA EM ATRASO','DIV ATRASO','JUROS DE ATRASO','ENCARGOS DE ATRASO','ATRASO PAGAMENTO','JUROS ATRASO','MULTA ATRASO','MORA']],
+    // O termo solto 'MORA' saiu daqui em 21/08. Ele engolia toda descrição que
+    // contivesse a palavra: "MORA CREDITO PESSOAL" e "MORA-ENC.S/SDO VINC-MES"
+    // saíam rotuladas "Dívida em Atraso", e a cliente viu na tela uma linha de
+    // Dívida em Atraso cujos lançamentos eram todos de mora, com Mora aparecendo
+    // logo abaixo. Genérico antes de específico. 'MORA' agora está na rubrica
+    // MORA, posicionada DEPOIS de MORA_CRED_PESSOAL e ENCARGO_LIM_CRED.
+    ['DIV_ATRASO',                ['DIVIDA EM ATRASO','DIV ATRASO','JUROS DE ATRASO','ENCARGOS DE ATRASO','ATRASO PAGAMENTO','JUROS ATRASO','MULTA ATRASO']],
     ['TIT_CAP',                   ['TIT CAP','TITULO DE CAPITALIZACAO','TITULO CAPITALIZACAO','CAPITALIZACAO','CAP TITULO','PIC']],
     ['ANUIDADE',                  ['ANUIDADE','ANUIDADE CARTAO','ANUIDADE DIFERENCIADA','TAXA ANUAL','CARTAO CREDITO ANUIDADE']],
     ['COBRANCA_IND',              ['COBRANCA INDEVIDA','COB INDEVIDA','DEBITO INDEVIDO','LANCAMENTO INDEVIDO','COBRANCA IND','MENSAL COMBINAQUI','COMBINAQUI','MENSALIDADE COMBINAQUI']],
     ['INV_FACIL',                 ['INVESTIMENTO FACIL','INV FACIL','APLICACAO AUTOMATICA','APLIC FACIL','INVEST FACIL','APLIC INVEST FACIL']],
     ['GASTO_C_CRED',              ['GASTOS CARTAO DE CREDITO','GASTOS CARTAO CREDITO','GASTO CRED','FATURA CARTAO','PAGTO CARTAO','PAGAMENTO CARTAO','FAT CARTAO']],
+    // MORA_CRED_PESSOAL tem de vir ANTES de PARC_CRED_PESS: este tem o termo
+    // genérico 'CREDITO PESSOAL', que casa dentro de "MORA CREDITO PESSOAL".
+    // Medido em 21/08 num extrato real: com a ordem invertida, 60 lançamentos de
+    // mora migravam para "Empréstimo / Crédito Pessoal", que está FORA do total, e
+    // o apurado caía a cerca de um terço. Mora é cobrança; parcela de empréstimo é
+    // principal da operação. Não podem se confundir. (Números em _AUDITORIA.md.)
+    ['MORA_CRED_PESSOAL',         ['MORA CREDITO PESSOAL']],
     ['PARC_CRED_PESS',            ['CREDITO PESSOAL','EMPRESTIMO','EMPR PESSOAL','CRED PESSOAL','PARCELA EMPRESTIMO','PARC EMP','CONSIG EMP','CREDITO CONSIGNADO','EMPREST','PARCELA CREDITO PESSOAL']],
     ['AD_DEPOSITANTE',            ['ADIANTAMENTO A DEPOSITANTE','ADIANTAMENTO DEPOSITANTE','ADIANT DEPOSITANTE','AD DEPOSITANTE','CHEQUE ESPECIAL','LIMITE ESPECIAL']],
     ['BX_ANT_FIN',                ['BX ANT FINAN','BAIXA ANTECIPADA','LIQ ANT FIN','QUITACAO ANTECIP','BAIXA ANT FINANCIAMENTO','LIQUIDACAO ANTECIPADA','BX ANT FINANC EMP','BX ANT FINANC']],
@@ -306,7 +335,6 @@ const LIBRARY = Object.freeze({
     ['2VIA_CART_DEBITO',          ['2 VIA CARTAO DEBITO','2VIA CARTAO DEBITO','SEGUNDA VIA CARTAO DEBITO','SEGUNDA VIA CARTAO','2A VIA CARTAO','2 VIA CARTAO','REEMISSAO CARTAO','2 VIA CARTAO DE DEBITO']],
     ['DOC_TED',                   ['DOC TED','TARIFA DOC TED','TARIFA TED','TARIFA DOC','TAR TED','TAR DOC','DOC E TED']],
     ['EXIBICAO',                  ['EXIBICAO']],
-    ['MORA',                      ['MORA CREDITO PESSOAL','JUROS LIMITE DA CONTA','JUROS EXCESSO LIM CONTA','JUROS EXCESSO LIMITE','JUROS LIMITE','ENCARGOS LIMITE','MULTA ATRASO LIM CONTA','JUROS DE ATRASO']],
     ['PARC_AUTOMATICO',           ['PARC AUTOMATICO']],
     ['TARIFA_CAD',                ['TARIFA CAD']],
     ['INCORP_BANCOS',             ['INCP BANCOS']],
@@ -317,7 +345,14 @@ const LIBRARY = Object.freeze({
     ['GRAT_PMAM',                 ['GRAT PMAM']],
     ['ANUIDADE_CARTAO',           ['ANUIDADE CARTAO']],
     ['ENCARGO_LIM_CRED',          ['ENCARGO LIMITE DE CREDITO','ENCARGOS LIMITE DE CRED','ENCARGO LIMITE DE CRED','ENCARGOS LIMITE CRED']],
-    ['MORA_CRED_PESSOAL',         ['MORA CREDITO PESSOAL']],
+    // MORA veio para cá, DEPOIS das duas rubricas específicas acima. Antes ela
+    // estava na frente delas e, tendo 'MORA CREDITO PESSOAL' e 'ENCARGOS LIMITE'
+    // na lista, roubava os dois casos: "ENCARGOS LIMITE DE CRED" saía rotulado
+    // "Mora / Multa de Atraso" em vez de "Encargo de Limite de Crédito".
+    // Esses dois termos saíram daqui porque as rubricas próprias já os cobrem;
+    // ficou o 'MORA' solto, que é o genérico e agora só pega o que sobrou —
+    // "é tudo MORA", conforme decidido pelo escritório em 20/08.
+    ['MORA',                      ['JUROS LIMITE DA CONTA','JUROS EXCESSO LIM CONTA','JUROS EXCESSO LIMITE','JUROS LIMITE','MULTA ATRASO LIM CONTA','JUROS DE ATRASO','MORA']],
     ['TARIFA_AVALIACAO',          ['TARIFA AVALIACAO']],
     ['SAQUE_CORRESPONDETE',       ['SAQUE CORRESPONDENTE']]
   ])
@@ -1377,9 +1412,32 @@ function render(r, corte){
       <td class="r">${fmt(r.totRec)}</td>
       <td class="r">${fmt(r.totAnt+r.totRec)}</td>
       <td class="r">${r.nAnt+r.nRec}</td>
-    </tr>`;
+    </tr>` + (r.identif.length ? `
+    <tr class="sec-row">
+      <td colspan="5"><span class="rot">Também identificadas no extrato</span>
+        Estas rubricas <b>não entram no total acima</b>: são principal da operação
+        (parcela de empréstimo, gasto no cartão, aplicação) ou adiantamento — dinheiro
+        do próprio cliente, não cobrança do banco. Ficam listadas aqui para que
+        nenhuma rubrica lida no extrato fique fora desta tabela.</td>
+    </tr>` + r.identif.map(l=>`
+    <tr class="ident-row">
+      <td class="rubrica">${escaparHtml(l.label)}</td>
+      <td class="r">${fmt(l.ant)}</td>
+      <td class="r">${fmt(l.rec)}</td>
+      <td class="r">${fmt(l.total)}</td>
+      <td class="r">${l.n}</td>
+    </tr>`).join('') + `
+    <tr class="sub-row">
+      <td>Subtotal identificado (fora do total)</td>
+      <td class="r">${fmt(r.idAnt)}</td>
+      <td class="r">${fmt(r.idRec)}</td>
+      <td class="r">${fmt(r.idAnt+r.idRec)}</td>
+      <td class="r">${r.nId}</td>
+    </tr>` : '');
 
-  $('#resumoInfo').textContent=`${r.linhas.length} rubrica(s) · agrupado por ${modoAgrupar==='rubrica'?'rubrica':'descrição literal'}`;
+  $('#resumoInfo').textContent=`${r.linhas.length} rubrica(s) no total`+
+    (r.identif.length?` · ${r.identif.length} identificada(s) fora do total`:'')+
+    ` · agrupado por ${modoAgrupar==='rubrica'?'rubrica':'descrição literal'}`;
   $('#resumoPeriodo').innerHTML=`Corte: <b>${brData(corte)}</b>`;
 
   // Quadros auxiliares — só no modo desenvolvedor (expõem movimentação e nomes de
