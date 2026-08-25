@@ -76,6 +76,9 @@ tbody tr:hover{background:var(--teal-bg)}
 td{padding:.5rem .8rem;color:var(--text-mid);vertical-align:middle}
 td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.rubrica{font-weight:600;color:var(--text)}
+.tag-fora{display:inline-block;margin-left:.45rem;font-size:.58rem;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--gray-mid);
+  border:1px solid var(--gray-brd);border-radius:100px;padding:.05em .45em;vertical-align:middle}
 tr.item-row td{color:var(--text-mid);font-size:.72rem;background:#FCFDFD}
 tr.item-row td.item{padding-left:1.9rem;position:relative}
 tr.item-row td.item::before{content:'';position:absolute;left:1.1rem;top:50%;width:.45rem;height:1px;background:var(--teal-brd)}
@@ -1409,57 +1412,30 @@ function render(r, corte){
     </div>`;
 
   const tb=$('#tblResumo').querySelector('tbody');
-  // UMA tabela só (pedido da cliente, 24/08: "fica aparecendo os descontos em cima e
-  // depois uns descontos mais embaixo... juntar todos numa tabela só"). Cada rubrica
-  // vem seguida dos seus lançamentos, em vez de repetir a lista num quadro separado.
-  const porRub={};
-  (r.itens||[]).forEach(it=>{ (porRub[it._rubrica]=porRub[it._rubrica]||[]).push(it); });
-  const itensDa=lbl=>(porRub[lbl]||[])
-    .slice().sort((a,b)=>a.data<b.data?-1:(a.data>b.data?1:0)).map(it=>`
-    <tr class="item-row">
-      <td class="item">${brData(it.data)} · ${escaparHtml(it.desc)}${
-        it._ocr?' <b style="color:var(--red)">· OCR</b>':''}</td>
-      <td class="r">${it._periodo==='anterior'?fmt(it.valor):''}</td>
-      <td class="r">${it._periodo==='recente'?fmt(it.valor):''}</td>
-      <td class="r">${fmt(it.valor)}</td>
-      <td></td>
-    </tr>`).join('');
-  tb.innerHTML=r.linhas.map(l=>`
-    <tr>
-      <td class="rubrica">${escaparHtml(l.label)}</td>
+  // UMA lista contínua de rubricas (pedido da cliente, 25/08, áudios 1 e 3: "deixar como
+  // tava antes... só que os dois quadros ficassem tudo junto... todos numa linha igual").
+  // O que ela pediu para juntar são os DOIS QUADROS DE RUBRICAS — o de cobrança e o
+  // "também identificadas no extrato" —, NÃO os lançamentos: o descritivo um-por-um
+  // continua embaixo, separado, que é como ela prefere visualizar (áudio 2).
+  // As que não somam ficam na mesma lista, marcadas na própria linha.
+  const linhaRub=(l,fora)=>`
+    <tr${fora?' class="ident-row"':''}>
+      <td class="rubrica">${escaparHtml(l.label)}${
+        fora?' <span class="tag-fora">fora do total</span>':''}</td>
       <td class="r">${fmt(l.ant)}</td>
       <td class="r">${fmt(l.rec)}</td>
       <td class="r">${fmt(l.total)}</td>
       <td class="r">${l.n}</td>
-    </tr>`+itensDa(l.label)).join('') + `
+    </tr>`;
+  tb.innerHTML = r.linhas.map(l=>linhaRub(l,false)).join('')
+    + r.identif.map(l=>linhaRub(l,true)).join('') + `
     <tr class="total-row">
       <td>TOTAL</td>
       <td class="r">${fmt(r.totAnt)}</td>
       <td class="r">${fmt(r.totRec)}</td>
       <td class="r">${fmt(r.totAnt+r.totRec)}</td>
       <td class="r">${r.nAnt+r.nRec}</td>
-    </tr>` + (r.identif.length ? `
-    <tr class="sec-row">
-      <td colspan="5"><span class="rot">Também identificadas no extrato</span>
-        Estas rubricas <b>não entram no total acima</b>: são principal da operação
-        (parcela de empréstimo, gasto no cartão, aplicação) ou adiantamento — dinheiro
-        do próprio cliente, não cobrança do banco. Ficam listadas aqui para que
-        nenhuma rubrica lida no extrato fique fora desta tabela.</td>
-    </tr>` + r.identif.map(l=>`
-    <tr class="ident-row">
-      <td class="rubrica">${escaparHtml(l.label)}</td>
-      <td class="r">${fmt(l.ant)}</td>
-      <td class="r">${fmt(l.rec)}</td>
-      <td class="r">${fmt(l.total)}</td>
-      <td class="r">${l.n}</td>
-    </tr>`+itensDa(l.label)).join('') + `
-    <tr class="sub-row">
-      <td>Subtotal identificado (fora do total)</td>
-      <td class="r">${fmt(r.idAnt)}</td>
-      <td class="r">${fmt(r.idRec)}</td>
-      <td class="r">${fmt(r.idAnt+r.idRec)}</td>
-      <td class="r">${r.nId}</td>
-    </tr>` : '');
+    </tr>`;
 
   $('#resumoInfo').textContent=`${r.linhas.length} rubrica(s) no total`+
     (r.identif.length?` · ${r.identif.length} identificada(s) fora do total`:'')+
@@ -1479,8 +1455,7 @@ function render(r, corte){
   }
   // Os lançamentos agora saem dentro da tabela principal; a lista separada só
   // duplicaria a informação no relatório do cliente (era o "descontos embaixo").
-  const det=$('#tblItens') && $('#tblItens').closest('details');
-  if(det) det.classList.toggle('hidden', !DEV);
+
 
   const ti=$('#tblItens').querySelector('tbody');
   const ord=[...r.itens].sort((a,b)=>a.data<b.data?-1:(a.data>b.data?1:0));
