@@ -1427,15 +1427,18 @@ function render(r, corte){
       <td class="r">${fmt(l.total)}</td>
       <td class="r">${l.n}</td>
     </tr>`;
-  tb.innerHTML = r.linhas.map(l=>linhaRub(l,false)).join('')
-    + r.identif.map(l=>linhaRub(l,true)).join('') + `
+  // O TOTAL vem LOGO DEPOIS das linhas que ele soma, e as "fora do total" ficam abaixo
+  // dele. Com as de fora no meio da lista, a cliente somava a coluna de cima para baixo e
+  // o TOTAL nao batia ("so a soma que deu errado") — a conta estava certa, a ordem e que
+  // enganava. Continua uma tabela so, mesma formatacao, sem bloco separado.
+  tb.innerHTML = r.linhas.map(l=>linhaRub(l,false)).join('') + `
     <tr class="total-row">
       <td>TOTAL</td>
       <td class="r">${fmt(r.totAnt)}</td>
       <td class="r">${fmt(r.totRec)}</td>
       <td class="r">${fmt(r.totAnt+r.totRec)}</td>
       <td class="r">${r.nAnt+r.nRec}</td>
-    </tr>`;
+    </tr>` + r.identif.map(l=>linhaRub(l,true)).join('');
 
   $('#resumoInfo').textContent=`${r.linhas.length} rubrica(s) no total`+
     (r.identif.length?` · ${r.identif.length} identificada(s) fora do total`:'')+
