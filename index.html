@@ -76,6 +76,10 @@ tbody tr:hover{background:var(--teal-bg)}
 td{padding:.5rem .8rem;color:var(--text-mid);vertical-align:middle}
 td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.rubrica{font-weight:600;color:var(--text)}
+tr.item-row td{color:var(--text-mid);font-size:.72rem;background:#FCFDFD}
+tr.item-row td.item{padding-left:1.9rem;position:relative}
+tr.item-row td.item::before{content:'';position:absolute;left:1.1rem;top:50%;width:.45rem;height:1px;background:var(--teal-brd)}
+tr.item-row:hover td{background:var(--teal-bg)}
 tr.total-row{background:var(--teal-bg)!important;font-weight:700}
 tr.total-row td{color:var(--teal);border-top:2px solid var(--teal-brd)}
 /* Bloco das rubricas identificadas que NÃO somam. Entrou em 21/08, por pedido da
@@ -1099,12 +1103,12 @@ const TIPO_LABEL={INSS:'INSS (Histórico de Créditos)',C6:'Banco C6',BB:'Banco 
 const RUBRICAS_DESCONTO = new Set([
   'VIDA_PREV_VENDA_CASADA','SEGURO_CARTAO','SEGURO_CONTRATO',
   'SEGURO_EXTRATO','SAQUE_TERMINAL','SAQUE_CORRESPONDENTE','SAQUE_PESSOAL',
-  'EMISSAO_EXTRATO','EXTRATO_MOVIMENTO','EXTRATO_MES','MORA_CEL',
-  'DIV_ATRASO','TIT_CAP','ANUIDADE','COBRANCA_IND',
+  'EMISSAO_EXTRATO','EXTRATO_MOVIMENTO','EXTRATO_MES',
+  'TIT_CAP','ANUIDADE','COBRANCA_IND',
   'REG_LANCAMENTO','2VIA_CART_DEBITO','DOC_TED','EXIBICAO',
-  'MORA','PARC_AUTOMATICO','TARIFA_CAD','INCORP_BANCOS',
-  'TARIFA_IND','ENERGIA_TARIFAS','JUROS_NC','AEREAS',
-  'GRAT_PMAM','ANUIDADE_CARTAO','ENCARGO_LIM_CRED','MORA_CRED_PESSOAL',
+  'PARC_AUTOMATICO','TARIFA_CAD','INCORP_BANCOS',
+  'TARIFA_IND','ENERGIA_TARIFAS','AEREAS',
+  'GRAT_PMAM','ANUIDADE_CARTAO',
   'TARIFA_AVALIACAO','SAQUE_CORRESPONDETE'
 ]);
 // Lançamentos que COMEÇAM com um destes marcadores são movimentação do cliente: o que
@@ -1148,10 +1152,17 @@ function ehExcluido(norm){
           'TAR PACOTE','TARIFA PACOTE','TARIFA DE PACOTE',
           'CLUBE DE BENEFICIOS','CLUBE BENEFICIO'].some(m=>norm.includes(m));
 }
+// Rubricas FORA da analise por decisao do escritorio (24/08, pedido da cliente:
+// "pode tirar mora e encargos, pra nao ler"). Mesmo tratamento dado a cesta: some
+// do relatorio em vez de aparecer como fora do total. Excluidas pelo CODIGO e nao
+// pelo texto — 'MORA CREDITO PESSOAL' casaria PARC_CRED_PESS e voltaria por outra porta.
+const RUBRICAS_EXCLUIDAS = new Set(['MORA','MORA_CRED_PESSOAL','MORA_CEL',
+                                   'DIV_ATRASO','ENCARGO_LIM_CRED','JUROS_NC']);
 function chaveGrupo(it, modo){
   const norm=normalizarTexto(it.desc);
   const limpa=norm.replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
-  const r=(ehMovimentacao(norm)||ehExcluido(norm))?null:rubricaFina(norm);
+  let r=(ehMovimentacao(norm)||ehExcluido(norm))?null:rubricaFina(norm);
+  if(r && RUBRICAS_EXCLUIDAS.has(r)) r=null;   // mora/encargos: fora da analise
   const classe = !r ? 'nao' : (RUBRICAS_DESCONTO.has(r) ? 'desconto' : 'identificado');
   if(modo==='descricao')
     return {key:limpa||'(sem descrição)', label:limpa||'(sem descrição)', classe};
@@ -1398,6 +1409,21 @@ function render(r, corte){
     </div>`;
 
   const tb=$('#tblResumo').querySelector('tbody');
+  // UMA tabela só (pedido da cliente, 24/08: "fica aparecendo os descontos em cima e
+  // depois uns descontos mais embaixo... juntar todos numa tabela só"). Cada rubrica
+  // vem seguida dos seus lançamentos, em vez de repetir a lista num quadro separado.
+  const porRub={};
+  (r.itens||[]).forEach(it=>{ (porRub[it._rubrica]=porRub[it._rubrica]||[]).push(it); });
+  const itensDa=lbl=>(porRub[lbl]||[])
+    .slice().sort((a,b)=>a.data<b.data?-1:(a.data>b.data?1:0)).map(it=>`
+    <tr class="item-row">
+      <td class="item">${brData(it.data)} · ${escaparHtml(it.desc)}${
+        it._ocr?' <b style="color:var(--red)">· OCR</b>':''}</td>
+      <td class="r">${it._periodo==='anterior'?fmt(it.valor):''}</td>
+      <td class="r">${it._periodo==='recente'?fmt(it.valor):''}</td>
+      <td class="r">${fmt(it.valor)}</td>
+      <td></td>
+    </tr>`).join('');
   tb.innerHTML=r.linhas.map(l=>`
     <tr>
       <td class="rubrica">${escaparHtml(l.label)}</td>
@@ -1405,7 +1431,7 @@ function render(r, corte){
       <td class="r">${fmt(l.rec)}</td>
       <td class="r">${fmt(l.total)}</td>
       <td class="r">${l.n}</td>
-    </tr>`).join('') + `
+    </tr>`+itensDa(l.label)).join('') + `
     <tr class="total-row">
       <td>TOTAL</td>
       <td class="r">${fmt(r.totAnt)}</td>
@@ -1426,7 +1452,7 @@ function render(r, corte){
       <td class="r">${fmt(l.rec)}</td>
       <td class="r">${fmt(l.total)}</td>
       <td class="r">${l.n}</td>
-    </tr>`).join('') + `
+    </tr>`+itensDa(l.label)).join('') + `
     <tr class="sub-row">
       <td>Subtotal identificado (fora do total)</td>
       <td class="r">${fmt(r.idAnt)}</td>
@@ -1451,6 +1477,10 @@ function render(r, corte){
     $('#identif').classList.add('hidden');
     $('#naoClass').classList.add('hidden');
   }
+  // Os lançamentos agora saem dentro da tabela principal; a lista separada só
+  // duplicaria a informação no relatório do cliente (era o "descontos embaixo").
+  const det=$('#tblItens') && $('#tblItens').closest('details');
+  if(det) det.classList.toggle('hidden', !DEV);
 
   const ti=$('#tblItens').querySelector('tbody');
   const ord=[...r.itens].sort((a,b)=>a.data<b.data?-1:(a.data>b.data?1:0));
