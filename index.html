@@ -1112,6 +1112,8 @@ const RUBRICAS_DESCONTO = new Set([
   'PARC_AUTOMATICO','TARIFA_CAD','INCORP_BANCOS',
   'TARIFA_IND','ENERGIA_TARIFAS','AEREAS',
   'GRAT_PMAM','ANUIDADE_CARTAO','PARC_CRED_PESS',
+  'GASTO_C_CRED','AD_DEPOSITANTE','BX_ANT_FIN','OP_VENCIDAS',
+  'REORG_FINAN','INV_FACIL',
   'TARIFA_AVALIACAO','SAQUE_CORRESPONDETE'
 ]);
 // Lançamentos que COMEÇAM com um destes marcadores são movimentação do cliente: o que
@@ -1160,7 +1162,8 @@ function ehExcluido(norm){
 // do relatorio em vez de aparecer como fora do total. Excluidas pelo CODIGO e nao
 // pelo texto — 'MORA CREDITO PESSOAL' casaria PARC_CRED_PESS e voltaria por outra porta.
 const RUBRICAS_EXCLUIDAS = new Set(['MORA','MORA_CRED_PESSOAL','MORA_CEL',
-                                   'DIV_ATRASO','ENCARGO_LIM_CRED','JUROS_NC']);
+                                   'DIV_ATRASO','ENCARGO_LIM_CRED','JUROS_NC',
+                                   'VIDA_PREV']);
 function chaveGrupo(it, modo){
   const norm=normalizarTexto(it.desc);
   const limpa=norm.replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
